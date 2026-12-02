@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ficha fisioterapéutica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clínico pero amable; calma visual para largas jornadas de evaluación.
+   IDEA: la libreta de evaluación del fisioterapeuta, con separadores de colores por región corporal.
+   PICTURE: cabecera con un goniómetro dibujado y anillo de progreso; tarjetas pastel por sección.
+   COLOUR and TYPE: lavanda de base, menta, durazno, cielo, mantequilla y rosa como pestañas; Plus Jakarta Sans.
+   LAYOUT: una columna de tarjetas redondeadas, navegación en píldoras fija, resultados al final. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f4fd,#15141d);--card:light-dark(#ffffff,#1e1d29);--ink:light-dark(#2d2b3d,#ecebf5);--mute:light-dark(#76738a,#a9a6bd);
+--line:light-dark(#ebe8f5,#2e2c3d);--field:light-dark(#fbfaff,#242333);--acc:light-dark(#7766e8,#a99cff);--accsoft:light-dark(#ece8ff,#2d2950);--accink:light-dark(#fff,#15141d);
+--lav:light-dark(#ece7ff,#2a2645);--mint:light-dark(#dcf4ea,#1f3530);--peach:light-dark(#ffe6da,#3a2a24);--sky:light-dark(#dcedff,#1f2c3d);--butter:light-dark(#fff3c8,#38331f);--rose:light-dark(#ffe0ea,#3a2330);
+--ok:#6fcfa5;--lev:#f0c95c;--mod:#f4a274;--sev:#ee8299;--up:#a690f4;
+--okb:light-dark(#d9f3e7,#1f3a2f);--okt:light-dark(#1e6a4b,#8fe3bf);--levb:light-dark(#fff1c4,#3b3317);--levt:light-dark(#82600a,#f3d27a);
+--modb:light-dark(#ffe0cf,#3d2618);--modt:light-dark(#9c4718,#f8b58c);--sevb:light-dark(#ffd9e2,#3d1d27);--sevt:light-dark(#a02a48,#f59bb0);
+--upb:light-dark(#e9e1ff,#2c2448);--upt:light-dark(#5a3fc0,#c3b1ff);
+--sh:0 1px 2px rgba(60,50,120,.04),0 8px 28px rgba(60,50,120,.07)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:700;line-height:1.1;text-wrap:balance;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(32px,5vw,46px)}h2{font-size:24px}h3{font-size:19px}
+.wrap{max-width:1060px;margin:0 auto;padding:0 max(4vw,16px)}
+header.top{padding:28px 0 8px}
+.hero{position:relative;overflow:hidden;border-radius:32px;padding:clamp(24px,4vw,44px);background:linear-gradient(135deg,var(--lav) 0%,var(--sky) 45%,var(--mint) 100%);display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:center}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;filter:blur(2px);opacity:.7}
+.hero::before{width:260px;height:260px;background:var(--peach);right:-60px;top:-90px}
+.hero::after{width:180px;height:180px;background:var(--rose);left:38%;bottom:-110px}
+.hero>*{position:relative;z-index:1}
+.pill{display:inline-block;font-size:13px;font-weight:600;background:var(--card);color:var(--acc);padding:6px 12px;border-radius:999px;margin-bottom:14px}
+.sub{color:var(--mute);margin:10px 0 0;max-width:56ch}
+.art{display:flex;flex-direction:column;align-items:center;gap:10px}
+.art svg{width:min(100%,250px);height:auto}
+.prog{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:10px 16px;box-shadow:var(--sh)}
+.prog b{font-size:22px}.prog span{font-size:13px;color:var(--mute);line-height:1.3}
+.ring{width:46px;height:46px;border-radius:50%;background:conic-gradient(var(--acc) calc(var(--p)*1%),var(--accsoft) 0);display:grid;place-items:center}
+.ring::after{content:"";width:34px;height:34px;border-radius:50%;background:var(--card)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px}
+.bar select{flex:1 1 220px;max-width:340px;background:var(--card)}
+button,.btn{font:600 15px "Plus Jakarta Sans",sans-serif;min-height:44px;padding:0 18px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s}
+button:hover,.btn:hover{transform:translateY(-1px);box-shadow:var(--sh)}
+button.pri{background:var(--acc);color:var(--accink);border-color:transparent}
+button.soft{background:var(--accsoft);color:var(--acc);border-color:transparent}
+button.ghost{border-color:transparent;background:transparent;color:var(--acc);padding:0 10px;box-shadow:none}
+button.ghost:hover{background:var(--accsoft);transform:none}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,.btn:focus-within{outline:3px solid color-mix(in srgb,var(--acc) 45%,transparent);outline-offset:2px}
+nav.sec{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px)}
+nav.sec .wrap{position:relative;display:flex;gap:6px;overflow-x:auto;padding-block:10px;scrollbar-width:none}
+nav.sec a{flex:none;display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;padding:9px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+nav.sec a i{width:12px;height:12px;border-radius:50%;background:var(--t);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 18%,transparent)}
+nav.sec a.on{background:var(--t);border-color:transparent}
+main{display:flex;flex-direction:column;gap:22px;padding-block:14px 10px}
+section{background:var(--card);border-radius:28px;padding:clamp(20px,3.4vw,36px);box-shadow:var(--sh);border:1px solid var(--line)}
+.sh{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.ico{flex:none;width:52px;height:52px;border-radius:18px;background:var(--t);display:grid;place-items:center;color:var(--ink)}
+.ico svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lead{color:var(--mute);margin:2px 0 0;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:16px 18px}
+.full{grid-column:1/-1}
+label{display:block;font-size:13px;font-weight:600;color:var(--mute)}
+label>span{display:block;margin-bottom:6px}
+input,select,textarea{width:100%;font:16px "Plus Jakarta Sans",sans-serif;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;min-height:46px;transition:border-color .15s,background .15s}
+input:hover,select:hover,textarea:hover{border-color:color-mix(in srgb,var(--acc) 35%,var(--line))}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);background:var(--card);outline:none}
+textarea{min-height:92px;resize:vertical;line-height:1.55}
+input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--acc)}
+input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--acc);margin:0}
+.calc{font-size:15px;font-weight:600;color:var(--ink);background:var(--t,var(--lav));border-radius:14px;padding:11px 14px;min-height:46px}
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.chk{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:999px;padding:9px 16px;color:var(--ink);font-weight:500;font-size:14px;cursor:pointer;background:var(--field)}
+.chk:has(input:checked){background:var(--t);border-color:transparent}
+.eva{display:flex;align-items:center;gap:16px;background:var(--field);border-radius:16px;padding:10px 16px;border:1.5px solid var(--line)}
+.eva input{accent-color:var(--evc,var(--acc))}
+.eva b{font-size:30px;min-width:2.2ch;text-align:right;color:var(--evc,var(--acc))}
+.eva small{font-size:13px;color:var(--mute);min-width:9ch}
+.settings{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:end;background:var(--field);border:1px solid var(--line);padding:16px 18px;border-radius:20px;margin-bottom:8px}
+.settings label{flex:0 1 210px}
+.legend{display:flex;flex-wrap:wrap;gap:8px}
+.legend span{font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;vertical-align:middle}
+.region{margin-top:18px;border-radius:24px;background:var(--field);border:1px solid var(--line);overflow:hidden}
+.rhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;padding:16px 20px;background:var(--t)}
+.rhead h3{display:flex;align-items:center;gap:10px}
+.rcount{font-size:12px;font-weight:600;background:var(--card);padding:4px 10px;border-radius:999px;color:var(--mute)}
+.rnote{font-size:12px;color:var(--ink);opacity:.75}
+.rbody{padding:4px 20px 18px}
+.mv{border-bottom:1px dashed var(--line);padding:16px 0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,2fr);gap:10px 22px}
+.mvname{font-weight:700}
+.ref{font-size:13px;color:var(--mute);margin-top:3px}
+.refs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.refs span{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+.ins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ins label{font-size:12px}.ins input,.ins select{padding:8px 12px;background:var(--card)}
+.pain{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink);font-weight:500;margin-top:8px}
+.res{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px 22px}
+.res:empty{display:none}
+.meter{font-size:13px;background:var(--card);border-radius:14px;padding:10px 12px}
+.track{position:relative;height:10px;background:var(--line);border-radius:6px;margin:8px 0 2px;overflow:hidden}
+.track i{position:absolute;inset:0 auto 0 0;border-radius:6px;transition:width .35s ease}
+.track s{position:absolute;top:0;bottom:0;width:3px;border-radius:2px;background:var(--ink);opacity:.35}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.asym{font-size:13px;font-weight:600;color:var(--modt);background:var(--modb);border-radius:12px;padding:6px 12px;align-self:start}
+details.tec{grid-column:1/-1;font-size:14px;color:var(--mute)}
+details.tec summary{cursor:pointer;color:var(--acc);font-size:13px;font-weight:600;width:max-content;padding:4px 0}
+details.tec p{margin:6px 0 0;max-width:72ch;background:var(--card);border-radius:12px;padding:10px 14px}
+.rint{margin-top:14px}
+.rint .row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.rint textarea{background:var(--card)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin:4px 0 22px}
+.kpi{background:var(--c);border-radius:20px;padding:16px 18px}
+.kpi b{display:block;font-size:clamp(32px,4vw,40px);line-height:1}
+.kpi span{font-size:13px;font-weight:500;opacity:.8}
+.donut{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center;margin-bottom:18px}
+.donut .d{width:150px;height:150px;border-radius:50%;display:grid;place-items:center}
+.donut .d::after{content:attr(data-v);width:104px;height:104px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-weight:700;font-size:26px}
+ul.find{list-style:none;padding:0;margin:8px 0 22px;display:grid;gap:6px}
+ul.find li{background:var(--field);border-radius:12px;padding:9px 14px;font-size:14px}
+.note{font-size:13px;color:var(--mute)}
+.modal{position:fixed;inset:0;background:rgba(40,34,70,.38);backdrop-filter:blur(4px);display:none;z-index:20;padding:16px;overflow:auto}
+.modal.on{display:block}
+.sheet{background:var(--card);max-width:880px;margin:0 auto;border-radius:28px;padding:clamp(18px,4vw,40px);box-shadow:0 30px 80px rgba(40,30,90,.25)}
+.sheet .bar{margin:0 0 18px;justify-content:flex-end}
+#rep table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0 18px}
+#rep th,#rep td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+#rep thead th{background:var(--lav)}
+#rep td.n{text-align:right;white-space:nowrap}
+#rep h2{font-size:22px;margin-top:24px}#rep h3{margin-top:18px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,10px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:14px;font-size:14px;font-weight:500;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;z-index:30}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.ask{display:none;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;background:var(--rose);padding:6px 6px 6px 14px;border-radius:14px}.ask.on{display:flex}
+#saved{margin:10px 0 0}
+.ex{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.ex>*{width:100%;justify-content:center}
+footer{padding:22px 0 60px;font-size:13px;color:var(--mute)}
+[hidden]{display:none!important}
+.fotos{margin-top:14px;background:var(--card);border:1px dashed color-mix(in srgb,var(--acc) 30%,var(--line));border-radius:18px;padding:14px}
+.frow{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:10px}
+.upl{display:inline-flex;align-items:center;gap:8px;background:var(--accsoft);color:var(--acc);border-color:transparent;cursor:pointer}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.ph{position:relative;margin:0;background:var(--field);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.phimg{display:block;width:100%;padding:0;border:0;border-radius:0;min-height:0;background:var(--line);cursor:zoom-in}
+.phimg:hover{transform:none;box-shadow:none}
+.ph img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.ph input{border:0;border-top:1px solid var(--line);border-radius:0;font-size:14px;min-height:40px;background:var(--card)}
+.phdel{position:absolute;top:6px;right:6px;width:32px;height:32px;min-height:32px;padding:0;border-radius:50%;background:rgba(255,255,255,.92);color:#a02a48;font-size:20px;line-height:1;border:0}
+.lb{position:fixed;inset:0;z-index:40;background:rgba(25,20,45,.82);display:none;place-items:center;padding:16px;cursor:zoom-out}
+.lb.on{display:grid}.lb figure{margin:0;max-width:min(96vw,1100px)}.lb img{max-width:100%;max-height:82vh;border-radius:14px;display:block;margin:auto}
+.lb figcaption{color:#fff;text-align:center;margin-top:10px;font-size:15px}
+.wrap{max-width:1120px}
+@media(max-width:600px){.bar select{flex-basis:100%;max-width:none}.bar>button{flex:1 1 auto}.hero{border-radius:24px}section{border-radius:22px}.rbody{padding:4px 14px 14px}.rhead{padding:14px}.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.sheet .bar>button{flex:1 1 40%}.vtools>button{grid-column:1/-1}}
+@media(min-width:1500px){html{font-size:17px}.wrap{max-width:1240px}}
+
+.vtabs{display:inline-flex;gap:4px;background:var(--field);border:1px solid var(--line);border-radius:16px;padding:4px;margin-bottom:12px;flex-wrap:wrap}
+.vtab{border:0;background:transparent;min-height:42px;border-radius:12px}
+.vtab.on{background:var(--card);box-shadow:var(--sh);color:var(--acc)}
+.vtab:hover{transform:none}
+.shmsg{margin:0 0 14px;font-size:14px;background:var(--sky);border-radius:14px;padding:10px 14px}
+.pubby{font-size:12px;color:var(--mute)}.pubby b{color:var(--okt);font-weight:600}
+.pubrow{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;justify-content:space-between;background:var(--butter);border-radius:20px;padding:16px 18px;margin-bottom:16px}
+
+.cnt{display:inline-block;min-width:22px;padding:1px 7px;margin-left:4px;border-radius:999px;background:var(--card);font-size:12px}
+nav.sec a.vlink{font-weight:700}
+#vault{padding-block:14px 10px}
+.vtools{display:grid;grid-template-columns:minmax(0,1fr) 170px 190px auto;gap:12px;align-items:end;margin-bottom:18px}
+.search{position:relative;display:block}
+.search svg{position:absolute;left:14px;top:50%;width:20px;height:20px;transform:translateY(-50%);fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round}
+.search input{padding-left:44px;min-height:52px;font-size:16px;border-radius:16px}
+.vlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:16px}
+.vcard{background:var(--field);border:1px solid var(--line);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:10px;transition:box-shadow .15s,transform .15s}
+.vcard:hover{box-shadow:var(--sh);transform:translateY(-2px)}
+.vcard.cur{border-color:var(--acc);box-shadow:0 0 0 2px var(--accsoft)}
+.vtop{display:flex;gap:12px;align-items:center}
+.av{flex:none;width:48px;height:48px;border-radius:16px;background:var(--t);display:grid;place-items:center;font-weight:700;font-size:17px}
+.vtop h3{font-size:17px;overflow-wrap:anywhere}
+.meta{font-size:13px;color:var(--mute)}
+.badge{margin-left:auto;font-size:11px;font-weight:700;background:var(--accsoft);color:var(--acc);padding:3px 9px;border-radius:999px;white-space:nowrap}
+.vdx{margin:0;font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px}
+.snip{font-size:13px;background:var(--card);border-radius:12px;padding:8px 12px;color:var(--ink)}
+.snip b{color:var(--mute);font-weight:600}
+mark{background:var(--butter);color:inherit;border-radius:4px;padding:0 2px;box-shadow:inset 0 -2px 0 var(--lev)}
+.vact{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:4px}
+.vact button{min-height:40px;padding:0 12px;font-size:14px;border-radius:12px}
+.empty{grid-column:1/-1;text-align:center;padding:40px 16px;color:var(--mute);background:var(--field);border-radius:22px;border:1.5px dashed var(--line)}
+#vJson{margin-top:16px}#vJson summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:14px;padding:6px 0}
+#vPre{max-height:420px;overflow:auto;background:var(--field);border:1px solid var(--line);border-radius:16px;padding:16px;font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre}
+@media(max-width:600px){#vStats{grid-template-columns:repeat(2,minmax(0,1fr))}#vStats .kpi{padding:12px 14px}}
+@media(max-width:760px){.vtools{grid-template-columns:1fr 1fr}.search,.vtools>button{grid-column:1/-1}}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.art{flex-direction:row;justify-content:space-between}.art svg{width:120px}.mv{grid-template-columns:1fr}.ins{grid-template-columns:repeat(2,minmax(0,1fr))}.donut{grid-template-columns:1fr;justify-items:center}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+/* ajustes finales de pantalla */
+.vtools{grid-template-columns:minmax(220px,1fr) 150px 170px auto auto}
+@media(max-width:1100px){.vtools{grid-template-columns:repeat(2,minmax(0,1fr))}.search{grid-column:1/-1}.vtools>button{grid-column:auto}}
+@media(max-width:600px){.vtools>button{grid-column:1/-1}}
+@media(min-width:601px) and (max-width:1024px){.hero h1{font-size:clamp(30px,4.6vw,40px)}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid .full{grid-column:1/-1}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+ <div class="hero">
+  <div>
+   <span class="pill">Valoración musculoesquelética · Goniometría</span>
+   <h1>Ficha de valoración fisioterapéutica</h1>
+   <p class="sub">Registra datos del paciente, consulta, antecedentes y rangos articulares. Cada medición se compara al instante con los valores AO y AAOS.</p>
+   <div class="bar">
+    <select id="pick" aria-label="Paciente"></select>
+    <button class="pri" id="bNew">Nueva ficha</button>
+    <button class="soft" id="bVault"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 13h8"/></svg>Fichas guardadas <span class="cnt" id="vCount">0</span></button>
+    <button id="bDup">Duplicar</button>
+    <button class="soft" id="bRep">Ver informe</button>
+    <button class="soft bPdf">Descargar PDF</button>
+    <button class="pri pubBtn" hidden>Publicar en el archivo compartido</button>
+    <button class="ghost" id="bDel">Eliminar</button>
+    <button id="bTheme" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="vertical-align:-3px;margin-right:6px"><path id="thIco" d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span id="thTxt">Modo noche</span></button>
+    <span class="ask" id="askDel">¿Eliminar esta ficha? <button id="yDel">Sí, eliminar</button><button class="ghost" id="nDel">Cancelar</button></span>
+   </div>
+   <p class="note" id="saved">Se guarda solo en este navegador.</p>
+  </div>
+  <div class="art"><svg viewBox="0 0 240 160" role="img" aria-label="Goniómetro midiendo un ángulo">
+<path d="M22 140A98 98 0 0 1 218 140Z" fill="var(--card)" stroke="var(--line)" stroke-width="2"/>
+<g stroke="var(--mute)" stroke-width="2" stroke-linecap="round" opacity=".6"><line x1="28.0" y1="140.0" x2="42.0" y2="140.0"/><line x1="29.4" y1="124.0" x2="37.3" y2="125.4"/><line x1="33.5" y1="108.5" x2="41.1" y2="111.3"/><line x1="40.3" y1="94.0" x2="52.5" y2="101.0"/><line x1="49.5" y1="80.9" x2="55.7" y2="86.0"/><line x1="60.9" y1="69.5" x2="66.0" y2="75.7"/><line x1="74.0" y1="60.3" x2="81.0" y2="72.5"/><line x1="88.5" y1="53.5" x2="91.3" y2="61.1"/><line x1="104.0" y1="49.4" x2="105.4" y2="57.3"/><line x1="120.0" y1="48.0" x2="120.0" y2="62.0"/><line x1="136.0" y1="49.4" x2="134.6" y2="57.3"/><line x1="151.5" y1="53.5" x2="148.7" y2="61.1"/><line x1="166.0" y1="60.3" x2="159.0" y2="72.5"/><line x1="179.1" y1="69.5" x2="174.0" y2="75.7"/><line x1="190.5" y1="80.9" x2="184.3" y2="86.0"/><line x1="199.7" y1="94.0" x2="187.5" y2="101.0"/><line x1="206.5" y1="108.5" x2="198.9" y2="111.3"/><line x1="210.6" y1="124.0" x2="202.7" y2="125.4"/><line x1="212.0" y1="140.0" x2="198.0" y2="140.0"/></g>
+<path d="M166 140A46 46 0 0 0 146.4 102.3" fill="none" stroke="var(--acc)" stroke-width="6" stroke-linecap="round"/>
+<rect x="116" y="134" width="118" height="12" rx="6" fill="var(--ok)"/>
+<line x1="120" y1="140" x2="184.2" y2="48.3" stroke="var(--up)" stroke-width="12" stroke-linecap="round"/>
+<circle cx="120" cy="140" r="11" fill="var(--card)" stroke="var(--acc)" stroke-width="5"/>
+<text x="168" y="128" font-size="17" font-weight="700" fill="var(--acc)" font-family="Plus Jakarta Sans,sans-serif">55°</text></svg>
+   <div class="prog"><div class="ring" id="ring" style="--p:0"></div><div><b id="progV">0%</b><br><span>ficha completada</span></div></div>
+  </div>
+ </div>
+</div></header>
+
+<nav class="sec" aria-label="Secciones"><div class="wrap"><a href="#fichas" class="vlink" style="--t:var(--butter)"><i></i>Fichas guardadas</a><a href="#datos" style="--t:var(--lav)"><i></i>Datos personales</a><a href="#consulta" style="--t:var(--sky)"><i></i>Consulta médica</a><a href="#antecedentes" style="--t:var(--peach)"><i></i>Antecedentes</a><a href="#inspeccion" style="--t:var(--butter)"><i></i>Inspección</a><a href="#goniometria" style="--t:var(--mint)"><i></i>Goniometría</a><a href="#resultados" style="--t:var(--rose)"><i></i>Resultados</a><a href="#archivo" style="--t:var(--lav)"><i></i>Exportar</a></div></nav>
+
+<main class="wrap">
+<section id="datos" style="--t:var(--lav)"><div class="sh"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div><div><h2>Datos personales</h2><p class="lead">Escriba la edad o se calcula sola con la fecha de nacimiento. El IMC es automático.</p></div></div><div class="grid" id="fDatos"></div></section>
+<section id="consulta" style="--t:var(--sky)"><div class="sh"><div class="ico"><svg viewBox="0 0 24 24"><path d="M6 3v6a4 4 0 0 0 8 0V3"/><path d="M10 13v2a5 5 0 0 0 10 0v-2"/><circle cx="20" cy="11" r="2"/></svg></div><div><h2>Consulta médica</h2><p class="lead">Motivo, enfermedad actual, dolor y signos vitales.</p></div></div><div class="grid" id="fCons"></div></section>
+<section id="antecedentes" style="--t:var(--peach)"><div class="sh"><div class="ico"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 3h6v3H9zM9 12h6M9 16h4"/></svg></div><div><h2>Antecedentes</h2><p class="lead">Toque las condiciones presentes y detalle lo relevante.</p></div></div><div class="grid" id="fAnt"></div></section>
+<section id="inspeccion" style="--t:var(--butter)"><div class="sh"><div class="ico"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div><div><h2>Inspección y postura</h2><p class="lead">Postura, marcha, piel y palpación.</p></div></div><div class="grid" id="fIns"></div></section>
+
+<section id="goniometria" style="--t:var(--mint)"><div class="sh"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 20h16M4 20 15 6M10 20a6.5 6.5 0 0 0-2-4.6"/></svg></div><div><h2>Evaluación goniométrica</h2><p class="lead">Registre el rango en grados (cm en tronco) por lado. La barra se compara con la norma elegida; la marca indica el límite normal.</p></div></div>
+  <div class="settings">
+    <label><span>Norma de referencia</span><select id="std"><option value="ao">AO</option><option value="aaos">AAOS</option></select></label>
+    <label><span>Tolerancia aceptada (%)</span><input id="tol" type="number" min="0" max="30" step="1"></label>
+    <div class="legend">
+      <span style="background:var(--okb);color:var(--okt)">Normal</span><span style="background:var(--levb);color:var(--levt)">Limitación leve</span><span style="background:var(--modb);color:var(--modt)">Moderada</span><span style="background:var(--sevb);color:var(--sevt)">Severa</span><span style="background:var(--upb);color:var(--upt)">Aumentado</span>
+    </div>
+  </div>
+  <div id="gon"></div>
+</section>
+
+<section id="resultados" style="--t:var(--rose)"><div class="sh"><div class="ico"><svg viewBox="0 0 24 24"><path d="M5 20V11M11 20V5M17 20v-6M3 20h18"/></svg></div><div><h2>Resultados e interpretación</h2><p class="lead">Resumen generado con las mediciones. Complételo con su criterio clínico.</p></div></div>
+  <div class="donut"><div class="d" id="donut" data-v="0"></div><div class="kpis" id="kpis"></div></div>
+  <div id="find"></div>
+  <div class="grid" id="fDx"></div>
+</section>
+
+<section id="archivo" style="--t:var(--lav)"><div class="sh"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg></div><div><h2>Exportar y compartir</h2><p class="lead">Todas las fichas se reúnen en un solo archivo JSON. Descárguelo para compartirlo; quien lo importe verá todas las fichas en su panel de búsqueda.</p></div></div>
+  <div class="pubrow" id="pubRow" hidden><div><b>Archivo compartido</b><p class="note" id="pubState" style="margin:2px 0 0"></p><label class="pain" style="margin-top:8px"><input type="checkbox" id="pubHide" checked> Publicar sin cédula, fecha de nacimiento, teléfono ni dirección</label></div><button class="pri pubBtn">Publicar en el archivo compartido</button></div>
+  <div class="ex">
+    <button class="pri" id="bRep2">Ver informe para imprimir</button>
+    <button class="pri bPdf">Descargar PDF de esta ficha</button>
+    <button class="soft" id="bOpenV">Abrir fichas guardadas</button>
+    <button id="bJsonAll">Descargar todas las fichas (.json)</button>
+    <button id="bJson">Descargar solo esta ficha (.json)</button>
+    <label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">Importar .json<input type="file" class="imp" accept=".json,application/json" hidden></label>
+    <button id="bCopy">Copiar esta ficha (JSON)</button>
+    <button id="bEx">Cargar ejemplo del documento</button>
+  </div>
+</section>
+</main>
+<div id="vault" class="wrap" hidden>
+<section style="--t:var(--butter)"><div class="sh"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 13h8"/></svg></div><div><h2>Fichas guardadas</h2><p class="lead">El archivo compartido reúne las fichas publicadas por todas las personas con acceso; “Este navegador” muestra las suyas. Busque por cualquier dato: nombre, cédula, diagnóstico, antecedentes, articulación, hallazgo o interpretación.</p></div></div>
+ <div class="vtabs" role="tablist"><button class="vtab" data-src="shared">Archivo compartido <span class="cnt" id="tShared">—</span></button><button class="vtab on" data-src="local">Este navegador <span class="cnt" id="tLocal">0</span></button></div>
+ <p class="shmsg" id="shMsg" hidden></p>
+ <div class="vtools">
+  <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="vq" placeholder="Buscar: lumbalgia, 1712345678, cadera, limitación…" aria-label="Buscar en las fichas"></label>
+  <label><span>Mostrar</span><select id="vf"><option value="all">Todas</option><option value="lim">Con limitaciones</option><option value="ok">Sin limitaciones</option><option value="none">Sin mediciones</option></select></label>
+  <label><span>Ordenar</span><select id="vs"><option value="upd">Más recientes</option><option value="name">Nombre (A–Z)</option><option value="fecha">Fecha de evaluación</option></select></label>
+  <button id="bBack">Volver a la ficha</button>
+  <button class="pri" id="bPdfAll">PDF de las fichas mostradas</button>
+ </div>
+ <div class="kpis" id="vStats"></div>
+ <p class="note" id="vInfo"></p>
+ <div class="vlist" id="vList"></div>
+ <h3 style="margin:28px 0 12px">Archivo JSON de todas las fichas</h3>
+ <div class="ex">
+  <button class="pri" id="bJsonAll2">Descargar todas (.json)</button>
+  <label class="btn" style="display:inline-flex;align-items:center;justify-content:center;cursor:pointer">Importar fichas (.json)<input type="file" class="imp" accept=".json,application/json" hidden></label>
+  <button id="bCopyAll">Copiar todo el JSON</button>
+  <button class="soft" id="bFileJson">fichas.json actualizado (para GitHub)</button>
+ </div>
+ <label class="pain" style="margin-top:10px"><input type="checkbox" id="fileHide" checked> En “fichas.json actualizado”, quitar cédula, fecha de nacimiento, teléfono y dirección</label>
+ <div class="ex" style="margin-top:12px">
+  <button class="soft" id="bNew2">Nueva ficha</button>
+ </div>
+ <details id="vJson"><summary>Ver el contenido del archivo JSON</summary><pre id="vPre"></pre></details>
+</section>
+</div>
+<footer class="wrap">Rangos de referencia del trabajo “Evaluación goniométrica de columna, miembro superior e inferior” (Fisioterapia, Universidad Técnica de Ambato, 2026). Codo y muñeca usan valores estándar AO/AAOS porque esa sección estaba vacía en el documento. La interpretación automática es orientativa y no sustituye el juicio clínico.</footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Informe"><div class="sheet">
+  <div class="bar"><button class="pri bPdf">Descargar PDF</button><button id="bDl">Descargar .html</button><button id="bPrint">Imprimir / PDF</button><button id="bTxt">Copiar texto</button><button id="bClose">Cerrar</button></div>
+  <div id="rep"></div>
+</div></div>
+<div class="lb" id="lb" role="dialog" aria-label="Foto ampliada"><figure><img id="lbImg" alt=""><figcaption id="lbCap"></figcaption></figure></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const R=(lo,hi)=>[lo,hi];
+const REG=[
+{id:'cerv',name:'Columna cervical',rows:[
+ {id:'c_rot',m:'Rotación',ao:R(60,80),aaos:R(60,80),bi:1,ef:'Suave (tensión muscular) / firme (capsular, ligamentoso)',t:'Sedestación, tronco estabilizado. Eje: vértex. Brazo fijo: línea biacromial. Brazo móvil: punta de la nariz.'},
+ {id:'c_inc',m:'Inclinación lateral',ao:R(0,40),aaos:R(0,40),bi:1,ef:'Firme (ligamentoso, muscular)',t:'Sedestación, espalda erguida. Eje: apófisis espinosa de C7. Brazo fijo: perpendicular al suelo. Brazo móvil: línea media posterior de cabeza y cuello. Llevar la oreja al hombro sin elevarlo.'},
+ {id:'c_flx',m:'Flexión',ao:R(0,35),aaos:R(0,45),ef:'Firme (cuerpos vertebrales)',t:'Sedestación. Eje: conducto auditivo externo. Brazo fijo: hacia el vértex. Brazo móvil: línea lateral de la cabeza, referencia base de la nariz. Mentón al pecho.'},
+ {id:'c_ext',m:'Extensión',ao:R(0,45),aaos:R(0,50),ef:'Firme',t:'Sedestación. Eje: conducto auditivo externo. Brazo fijo: perpendicular al suelo. Brazo móvil: línea lateral de la cabeza (base de la nariz). Mirada al techo.'}]},
+{id:'homb',name:'Hombro',rows:[
+ {id:'h_flx',m:'Flexión',ao:R(0,170),aaos:R(0,180),bi:1,ef:'Firme (cápsula posterior, redondo menor, dorsal ancho)',t:'Supino, caderas y rodillas flexionadas. Brazo fijo: línea medio-axilar. Brazo móvil: línea media lateral del húmero (epicóndilo lateral).'},
+ {id:'h_ext',m:'Extensión',ao:R(0,40),aaos:R(0,60),bi:1,ef:'Firme (cápsula anterior, ligamento coracohumeral)',t:'Prono, codo ligeramente flexionado. Fulcro cerca del acromion. Brazo fijo: línea medio-axilar. Brazo móvil: línea media lateral del húmero.'},
+ {id:'h_abd',m:'Abducción',ao:R(0,160),aaos:R(0,180),bi:1,ef:'Firme (cápsula inferior, ligamento glenohumeral inferior)',t:'Supino, rotación externa, palma adelante. Fulcro: cara anterior del acromion. Brazo fijo: paralelo al esternón. Brazo móvil: línea media medial del húmero.'},
+ {id:'h_add',m:'Aducción',ao:R(0,30),aaos:null,bi:1,ef:'Firme / blando (contacto con el tronco)',t:'Supino, 0° de flexión/extensión, rotación externa. Fulcro: cara anterior del acromion. Brazo fijo paralelo al esternón, móvil sobre el húmero.'},
+ {id:'h_ri',m:'Rotación interna',ao:R(0,70),aaos:R(0,70),bi:1,ef:'Firme (cápsula posterior, rotadores externos)',t:'Fulcro: olécranon. Brazo fijo: paralelo o perpendicular al suelo. Brazo móvil: cúbito, hacia la estiloides cubital.'},
+ {id:'h_re',m:'Rotación externa',ao:R(0,70),aaos:R(0,90),bi:1,ef:'Firme (cápsula anterior, ligamentos glenohumerales, subescapular)',t:'Fulcro: olécranon. Brazo fijo: paralelo o perpendicular al suelo. Brazo móvil: cúbito, hacia la estiloides cubital.'}]},
+{id:'codo',name:'Codo',std:1,rows:[
+ {id:'co_flx',m:'Flexión',ao:R(0,150),aaos:R(0,150),bi:1,ef:'Blando (aproximación de tejidos blandos)',t:'Supino, brazo junto al cuerpo. Eje: epicóndilo lateral. Brazo fijo: línea media lateral del húmero. Brazo móvil: línea media lateral del radio.'},
+ {id:'co_ext',m:'Extensión',ao:R(0,0),aaos:R(0,0),bi:1,ef:'Duro (olécranon en la fosa)',t:'Misma posición que la flexión; registrar la desviación respecto a 0°.'},
+ {id:'co_pro',m:'Pronación',ao:R(0,80),aaos:R(0,80),bi:1,ef:'Duro / firme',t:'Sedestación, codo a 90° pegado al tronco. Eje: cabeza del 3.er metacarpiano. Brazo fijo: paralelo al húmero. Brazo móvil: dorso de la muñeca.'},
+ {id:'co_sup',m:'Supinación',ao:R(0,80),aaos:R(0,80),bi:1,ef:'Firme (ligamentos, membrana interósea)',t:'Sedestación, codo a 90°. Brazo móvil sobre la cara anterior de la muñeca.'}]},
+{id:'muna',name:'Muñeca',std:1,rows:[
+ {id:'m_flx',m:'Flexión palmar',ao:R(0,80),aaos:R(0,80),bi:1,ef:'Firme',t:'Eje: hueso piramidal. Brazo fijo: línea media lateral del cúbito. Brazo móvil: línea media del 5.º metacarpiano.'},
+ {id:'m_ext',m:'Extensión (dorsiflexión)',ao:R(0,70),aaos:R(0,70),bi:1,ef:'Firme',t:'Eje: hueso piramidal. Brazos como en la flexión.'},
+ {id:'m_dr',m:'Desviación radial',ao:R(0,20),aaos:R(0,20),bi:1,ef:'Duro / firme',t:'Eje: hueso grande. Brazo fijo: línea media dorsal del antebrazo. Brazo móvil: 3.er metacarpiano.'},
+ {id:'m_dc',m:'Desviación cubital',ao:R(0,30),aaos:R(0,30),bi:1,ef:'Firme',t:'Eje: hueso grande. Brazo fijo: línea media dorsal del antebrazo. Brazo móvil: 3.er metacarpiano.'}]},
+{id:'tron',name:'Tronco (columna dorsolumbar)',rows:[
+ {id:'t_flx',m:'Flexión dorsal y lumbar',u:'cm',ao:R(40,60),aaos:R(40,60),ef:'Firme (tejidos blandos y ligamentos posteriores)',t:'De pie, rodillas extendidas, brazos colgando. Cinta métrica (desplazamiento). Evitar flexión de rodillas y desplazamiento pélvico.'},
+ {id:'t_ext',m:'Extensión dorsal y lumbar',u:'cm',ao:R(20,35),aaos:R(20,35),ef:'Firme (ligamentos anteriores, cápsula)',t:'De pie, manos en la cadera. Referencia L5–S1. Flexímetro o cinta métrica hasta un punto fijo. Sin flexionar rodillas ni hiperextender el cuello.'},
+ {id:'t_inc',m:'Inclinación lateral',ao:R(0,30),aaos:R(0,35),bi:1,ef:'Firme (músculos contralaterales y ligamentos)',t:'De pie, pies a la anchura de hombros. Eje: apófisis espinosa de T12–L1. Brazo fijo: eje de la pelvis. Brazo móvil: paralelo a la columna.'},
+ {id:'t_rot',m:'Rotación',ao:R(0,30),aaos:R(0,45),bi:1,ef:'Firme (restricción muscular y capsular)',t:'Sentado sin respaldo, pelvis fija. Eje: centro de la cabeza. Brazo fijo: crestas ilíacas. Brazo móvil: nariz o acromion.'}]},
+{id:'cad',name:'Cadera',rows:[
+ {id:'ca_abd',m:'Abducción',ao:R(0,50),aaos:R(0,45),bi:1,ef:'Firme (cápsula y ligamentos mediales)',t:'Supino. Eje: EIAS. Brazo fijo: línea entre ambas EIAS. Brazo móvil: línea media anterior del fémur hacia la rótula.'},
+ {id:'ca_add',m:'Aducción',ao:R(0,30),aaos:R(0,30),bi:1,ef:'Blando (contacto entre muslos)',t:'Supino, la pierna contraria abducida. Eje: EIAS. Brazos como en la abducción.'},
+ {id:'ca_fre',m:'Flexión con rodilla extendida',ao:R(0,90),aaos:R(0,90),bi:1,ef:'Firme (isquiotibiales)',t:'Supino, pelvis estabilizada. Eje: trocánter mayor. Brazo fijo: línea media lateral de la pelvis. Brazo móvil: fémur hacia el epicóndilo lateral.'},
+ {id:'ca_frf',m:'Flexión con rodilla flexionada',ao:R(0,140),aaos:R(0,120),bi:1,ef:'Blando (muslo contra abdomen)',t:'Supino, flexionando la rodilla evaluada. Eje: trocánter mayor.'},
+ {id:'ca_ext',m:'Extensión',ao:R(0,10),aaos:R(0,30),bi:1,ef:'Firme (cápsula y ligamentos anteriores)',t:'Prono, pelvis estabilizada. Eje: trocánter mayor.'},
+ {id:'ca_ri',m:'Rotación interna',ao:R(0,40),aaos:R(0,45),bi:1,ef:'Firme (estructuras posteriores)',t:'Sentado al borde de la camilla, cadera y rodilla a 90°. Eje: centro de la rótula. Brazo fijo: perpendicular al suelo. Brazo móvil: línea media anterior de la tibia.'},
+ {id:'ca_re',m:'Rotación externa',ao:R(0,50),aaos:R(0,45),bi:1,ef:'Firme (estructuras anteriores)',t:'Sentado al borde de la camilla, cadera y rodilla a 90°. Eje: centro de la rótula.'}]},
+{id:'rod',name:'Rodilla',rows:[
+ {id:'r_flx',m:'Flexión',ao:R(0,150),aaos:R(0,135),bi:1,ef:'Blando (tejidos posteriores de muslo y pierna)',t:'Decúbito dorsal. Eje: cóndilo femoral externo. Brazo fijo: hacia el trocánter mayor. Brazo móvil: hacia el maléolo externo. Flexionar con la cadera para relajar el cuádriceps.'},
+ {id:'r_exd',m:'Extensión activa (decúbito dorsal)',ao:R(0,0),aaos:R(0,0),bi:1,ef:'Firme (cápsula posterior, poplíteo oblicuo, cruzados)',t:'Decúbito dorsal, miembro en posición 0. Registrar la desviación respecto a 0°.'},
+ {id:'r_exv',m:'Extensión pasiva (decúbito ventral)',ao:R(0,10),aaos:R(0,10),bi:1,ef:'Firme (cápsula posterior, isquiosurales)',t:'Decúbito ventral, almohada bajo el muslo. Eje: cóndilo femoral externo.'}]},
+{id:'tob',name:'Tobillo',rows:[
+ {id:'to_fpd',m:'Flexión plantar (decúbito dorsal)',ao:R(0,30),aaos:R(0,20),bi:1,ef:'Blando (tejidos posteriores)',t:'Tobillo en 90°. Fulcro: maléolo lateral. Brazo fijo: línea media lateral del peroné. Brazo móvil: paralelo al 5.º metatarsiano.'},
+ {id:'to_fpv',m:'Flexión plantar (decúbito ventral)',ao:R(0,30),aaos:R(0,20),bi:1,ef:'Blando',t:'Igual que en decúbito dorsal, paciente en prono.'},
+ {id:'to_fdd',m:'Flexión dorsal (decúbito dorsal)',ao:R(0,50),aaos:R(0,50),bi:1,ef:'Firme (gastrocnemio, sóleo)',t:'Fulcro: maléolo lateral. Llevar la punta del pie hacia arriba.'},
+ {id:'to_fdv',m:'Flexión dorsal (decúbito ventral)',ao:R(0,50),aaos:R(0,50),bi:1,ef:'Firme (tensión muscular y capsuloligamentosa)',t:'Igual, paciente en prono.'},
+ {id:'to_ip',m:'Inversión (prono)',ao:R(0,60),aaos:R(0,35),bi:1,ef:'Firme (estructuras laterales)',t:'Prono, pie fuera de la camilla. Fulcro: punto medio posterior del calcáneo. Brazo fijo: línea media posterior de la pierna. Brazo móvil: línea media del calcáneo.'},
+ {id:'to_is',m:'Inversión (supino)',ao:R(0,60),aaos:R(0,35),bi:1,ef:'Firme',t:'Supino. Fulcro: cara anterior del tobillo entre maléolos. Brazo fijo: tibia. Brazo móvil: 2.º metatarsiano.'},
+ {id:'to_ep',m:'Eversión (prono)',ao:R(0,30),aaos:R(0,15),bi:1,ef:'Firme (estructuras mediales)',t:'Prono, pie fuera de la camilla. Fulcro: calcáneo posterior. Evitar rotar la pierna.'},
+ {id:'to_es',m:'Eversión (supino)',ao:R(0,30),aaos:R(0,15),bi:1,ef:'Firme (estructuras mediales)',t:'Supino. Fulcro entre maléolos, brazo móvil al 2.º metatarsiano.'}]}
+];
+const ROWS={};REG.forEach(g=>g.rows.forEach(r=>{r.g=g;ROWS[r.id]=r}));
+const EF=['','Igual al esperado','Blando','Firme','Duro','Vacío (dolor)','Espasmo','Elástico / rebote'];
+
+const F={
+ fDatos:[['datos.nombre','Nombres y apellidos','text',1],['datos.ci','Cédula / documento'],['datos.hc','N.º de historia clínica'],['datos.fnac','Fecha de nacimiento','date'],['datos.edad','Edad (años)','number'],['datos.sexo','Sexo',['','Femenino','Masculino','Otro']],['datos.ecivil','Estado civil',['','Soltero/a','Casado/a','Unión libre','Divorciado/a','Viudo/a']],['datos.ocup','Ocupación'],['datos.tel','Teléfono','tel'],['datos.dir','Dirección'],['datos.dom','Dominancia',['','Diestro','Zurdo','Ambidiestro']],['datos.peso','Peso (kg)','number'],['datos.talla','Talla (cm)','number'],['@imc','IMC','calc'],['datos.eval','Evaluador/a'],['datos.fecha','Fecha de evaluación','date']],
+ fCons:[['cons.remite','Médico / servicio que remite'],['cons.dxm','Diagnóstico médico'],['cons.motivo','Motivo de consulta','area',1],['cons.actual','Enfermedad actual (inicio, evolución, mecanismo)','area',1],['cons.eva','Dolor (EVA 0–10)','eva',1],['cons.loc','Localización del dolor'],['cons.tipo','Tipo de dolor',['','Agudo','Subagudo','Crónico','Mecánico','Inflamatorio','Neuropático']],['cons.agr','Factores agravantes'],['cons.ate','Factores atenuantes'],['cons.pa','Presión arterial (mmHg)'],['cons.fc','Frecuencia cardiaca (lpm)','number'],['cons.fr','Frecuencia respiratoria (rpm)','number'],['cons.spo','SpO₂ (%)','number'],['cons.temp','Temperatura (°C)','number']],
+ fAnt:[['ant.cond','Antecedentes patológicos personales','checks',1,['Hipertensión','Diabetes','Cardiopatía','Asma / EPOC','Osteoporosis','Artrosis / artritis','Obesidad','Cáncer','Trastorno neurológico']],['ant.pat','Otros antecedentes patológicos','area'],['ant.qx','Quirúrgicos','area'],['ant.trau','Traumáticos (fracturas, esguinces, luxaciones)','area'],['ant.fam','Familiares','area'],['ant.farm','Farmacológicos (medicación actual)','area'],['ant.alerg','Alergias'],['ant.act','Actividad física',['','Sedentario','Ocasional','Regular (2–3 días/sem.)','Frecuente / deportista']],['ant.tab','Tabaco',['','No','Sí','Exfumador']],['ant.alc','Alcohol',['','No','Ocasional','Frecuente']]],
+ fIns:[['ins.post','Postura y alineación (vista anterior, lateral, posterior)','area',1],['ins.marcha','Marcha'],['ins.piel','Piel, edema, cicatrices'],['ins.palp','Palpación'],['ins.ayuda','Ayudas técnicas']],
+ fDx:[['dx.interp','Interpretación clínica general','area',1],['dx.dxf','Diagnóstico fisioterapéutico (funcional)','area',1],['dx.obj','Objetivos terapéuticos','area',1],['dx.plan','Plan de tratamiento','area',1],['dx.obs','Observaciones','area',1]]
+};
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const KEY='fichaFT.v1';
+let DB={cur:null,list:{}},P;
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const blank=()=>({id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),datos:{fecha:today()},cons:{eva:0},ant:{cond:[]},ins:{},dx:{},gon:{},notas:{},std:'ao',tol:10});
+const get=(o,p)=>p.split('.').reduce((a,k)=>a?.[k],o);
+const set=(o,p,v)=>{const k=p.split('.');let a=o;k.slice(0,-1).forEach(x=>a=a[x]??=( {}));a[k.at(-1)]=v};
+function load(){try{const s=localStorage.getItem(KEY);if(s)DB=JSON.parse(s)}catch(e){}}
+let tSave;function save(now){clearTimeout(tSave);const go=()=>{P.upd=Date.now();DB.list[P.id]=P;DB.cur=P.id;try{localStorage.setItem(KEY,JSON.stringify(DB));$('saved').textContent='Guardado en este navegador · '+new Date().toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'})}catch(e){$('saved').textContent='Este navegador no permite guardar: exporte el .json para no perder los datos.'}};now?go():tSave=setTimeout(go,300)}
+addEventListener('pagehide',()=>save(1));document.addEventListener('visibilitychange',()=>{if(document.hidden)save(1)});
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2200)}
+
+function field([k,lab,type='text',full,opts]){
+ const cls=full?' class="full"':'';
+ if(type==='calc')return `<label><span>${lab}</span><div class="calc" id="c${k.slice(1)}">—</div></label>`;
+ if(Array.isArray(type))return `<label${cls}><span>${lab}</span><select data-k="${k}">${type.map(o=>`<option>${o}</option>`).join('')}</select></label>`;
+ if(type==='area')return `<label${cls}><span>${lab}</span><textarea data-k="${k}"></textarea></label>`;
+ if(type==='eva')return `<label${cls}><span>${lab}</span><div class="eva"><input type="range" min="0" max="10" step="1" data-k="${k}"><b id="evaV">0</b><small id="evaL">Sin dolor</small></div></label>`;
+ if(type==='checks')return `<div${cls}><label><span>${lab}</span></label><div class="checks">${opts.map(o=>`<label class="chk"><input type="checkbox" data-c="${k}" value="${esc(o)}">${o}</label>`).join('')}</div></div>`;
+ return `<label${cls}><span>${lab}</span><input type="${type}" data-k="${k}" ${type==='number'?'step="any" inputmode="decimal"':''}></label>`;
+}
+Object.entries(F).forEach(([id,fs])=>$(id).innerHTML=fs.map(field).join(''));
+
+const TINT=['lav','sky','mint','butter','peach','rose','lav','sky'];
+$('gon').innerHTML=REG.map((g,gi)=>`<div class="region" id="g-${g.id}" style="--t:var(--${TINT[gi]})"><div class="rhead"><h3>${g.name} <span class="rcount" id="rc-${g.id}"></span></h3>${g.std?'<span class="rnote">Valores estándar añadidos (sección vacía en el documento)</span>':''}</div><div class="rbody">
+${g.rows.map(r=>{const u=r.u||'°';return `<div class="mv"><div><div class="mvname">${r.m}</div><div class="refs"><span>AO ${r.ao?r.ao[0]+'–'+r.ao[1]+u:'—'}</span><span>AAOS ${r.aaos?r.aaos[0]+'–'+r.aaos[1]+u:'—'}</span></div><div class="ref">End feel esperado: ${r.ef}</div></div>
+<div><div class="ins">${r.bi?`<label>Derecho (${u})<input type="number" step="any" inputmode="decimal" data-g="${r.id}.d"></label><label>Izquierdo (${u})<input type="number" step="any" inputmode="decimal" data-g="${r.id}.i"></label>`:`<label style="grid-column:span 2">Valor (${u})<input type="number" step="any" inputmode="decimal" data-g="${r.id}.d"></label>`}
+<label style="grid-column:span 2">End feel observado<select data-g="${r.id}.ef">${EF.map(o=>`<option>${o}</option>`).join('')}</select></label></div>
+<label class="pain"><input type="checkbox" data-g="${r.id}.dolor"> Dolor al final del movimiento</label></div>
+<div class="res" id="res-${r.id}"></div>
+<details class="tec"><summary>Técnica de medición</summary><p>${r.t}</p></details></div>`}).join('')}
+<div class="fotos"><div class="frow"><div><b>Evidencia fotográfica</b><div class="note">Fotos de la medición o de la colocación del goniómetro en ${g.name.toLowerCase()}.</div></div><label class="btn soft upl"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3M12 4v12M7 9l5-5 5 5"/></svg>Subir fotos<input type="file" accept="image/*" multiple data-ph="${g.id}" hidden></label></div><div class="fgrid" id="fg-${g.id}"></div></div>
+<div class="rint"><div class="row"><label for="n-${g.id}" style="margin:0">Interpretación de ${g.name.toLowerCase()}</label><button class="soft" data-auto="${g.id}">Usar texto automático</button></div><textarea id="n-${g.id}" data-n="${g.id}" placeholder="Escriba su interpretación o use el texto automático"></textarea></div></div></div>`).join('');
+
+/* ---------- interpretación ---------- */
+const refOf=r=>(P.std==='aaos'?(r.aaos||r.ao):(r.ao||r.aaos));
+const C={n:['Normal','var(--ok)','ok'],lev:['Limitación leve','var(--lev)','lev'],mod:['Limitación moderada','var(--mod)','mod'],sev:['Limitación severa','var(--sev)','sev'],up:['Aumentado','var(--up)','up'],dev:['Desviación','var(--mod)','mod']};
+function cls(v,r){
+ const [lo,hi]=refOf(r),tol=+P.tol||0,u=r.u||'°';
+ if(hi===0){const a=Math.abs(v);return a<=5?{k:'n',x:a?`desviación mínima de ${a}${u}`:''}:{k:'dev',x:`${a}${u} respecto a 0°`}}
+ if(v>hi){const e=(v-hi)/hi*100;return e<=tol?{k:'n',x:''}:{k:'up',x:`+${+(v-hi).toFixed(1)}${u} sobre ${hi}${u}`}}
+ const base=lo>0?lo:hi;if(v>=base)return{k:'n',x:''};
+ const d=(base-v)/base*100;
+ return{k:d<=tol?'n':d<=25?'lev':d<=50?'mod':'sev',x:d<=tol?'':`déficit ${Math.round(d)}% (${+(base-v).toFixed(1)}${u})`};
+}
+const num=x=>x===''||x==null||isNaN(+x)?null:+x;
+function evalRow(r){
+ const g=P.gon[r.id]||{},out=[];
+ [['d',r.bi?'Der.':'' ],['i','Izq.']].forEach(([s,l])=>{if(s==='i'&&!r.bi)return;const v=num(g[s]);if(v!=null)out.push({s,l,v,...cls(v,r)})});
+ let asym=null;const d=num(g.d),i=num(g.i);
+ if(r.bi&&d!=null&&i!=null){const hi=refOf(r)[1]||10,df=Math.abs(d-i);if(df>Math.max(5,hi*.1))asym=+df.toFixed(1)}
+ return{out,asym,g};
+}
+function drawRow(r){
+ const {out,asym}=evalRow(r),[lo,hi]=refOf(r),u=r.u||'°',mx=Math.max(hi,lo,...out.map(o=>o.v),1)*1.15;
+ $('res-'+r.id).innerHTML=out.map(o=>`<div class="meter"><div style="display:flex;justify-content:space-between;gap:8px"><span>${o.l} <b>${o.v}${u}</b> ${o.x?'· '+o.x:''}</span><span class="tag" style="background:var(--${C[o.k][2]}b);color:var(--${C[o.k][2]}t)">${C[o.k][0]}</span></div>
+<div class="track"><i style="width:${Math.max(0,Math.min(100,Math.abs(o.v)/mx*100))}%;background:${C[o.k][1]}"></i><s style="left:${(hi||5)/mx*100}%"></s></div></div>`).join('')+(asym?`<div class="asym">Asimetría derecha/izquierda: ${asym}${u}</div>`:'');
+}
+function regionText(g){
+ const grp={n:[],lev:[],mod:[],sev:[],up:[],dev:[]},asy=[],pain=[],any=[];
+ g.rows.forEach(r=>{const {out,asym,g:x}=evalRow(r),u=r.u||'°';out.forEach(o=>{any.push(1);grp[o.k].push(`${r.m.toLowerCase()}${o.l?' '+o.l.toLowerCase():''} (${o.v}${u})`)});if(asym)asy.push(`${r.m.toLowerCase()} (${asym}${u})`);if(x.dolor)pain.push(r.m.toLowerCase())});
+ if(!any.length)return'';
+ const L=a=>a.length>1?a.slice(0,-1).join(', ')+' y '+a.at(-1):a[0];const s=[];const nm=P.std==='aaos'?'AAOS':'AO';
+ s.push(`Comparado con la norma ${nm} (tolerancia ${P.tol}%):`);
+ if(grp.n.length)s.push(`dentro de lo esperado ${L(grp.n)}.`);
+ if(grp.lev.length)s.push(`Limitación leve en ${L(grp.lev)}.`);
+ if(grp.mod.length)s.push(`Limitación moderada en ${L(grp.mod)}.`);
+ if(grp.sev.length)s.push(`Limitación severa en ${L(grp.sev)}.`);
+ if(grp.up.length)s.push(`Rango aumentado en ${L(grp.up)}, que puede corresponder a hipermovilidad, elasticidad de tejidos blandos o error de alineación del goniómetro.`);
+ if(grp.dev.length)s.push(`Desviación de la posición 0° en ${L(grp.dev)}.`);
+ if(asy.length)s.push(`Asimetría entre lados en ${L(asy)}.`);
+ if(pain.length)s.push(`Refiere dolor al final del movimiento en ${L(pain)}.`);
+ if(grp.lev.length+grp.mod.length+grp.sev.length)s.push('Las restricciones pueden relacionarse con tensión muscular o capsuloligamentosa; confirmar con el end feel y la valoración clínica.');
+ if(g.id==='tron'&&(grp.up.length||grp.lev.length))s.push('En flexión y extensión medidas en cm, verificar el método (cinta métrica, Schober, dedo-suelo), ya que no se comparan directamente con valores en grados.');
+ return s.join(' ');
+}
+function summary(){
+ const c={n:0,lev:0,mod:0,sev:0,up:0,dev:0};let asy=0,tot=0;const items=[];
+ REG.forEach(g=>g.rows.forEach(r=>{const {out,asym}=evalRow(r);out.forEach(o=>{c[o.k]++;tot++;if(o.k!=='n')items.push([o.k,`${g.name} · ${r.m}${o.l?' '+o.l:''}: ${o.v}${r.u||'°'} — ${C[o.k][0].toLowerCase()}${o.x?' ('+o.x+')':''}`])});if(asym){asy++;items.push(['dev',`${g.name} · ${r.m}: asimetría de ${asym}${r.u||'°'}`])}}));
+ const lim=c.lev+c.mod+c.sev,dn=$('donut');dn.dataset.v=tot;
+ if(tot){let a=0;const seg=[[c.n,'var(--ok)'],[c.lev,'var(--lev)'],[c.mod+c.dev,'var(--mod)'],[c.sev,'var(--sev)'],[c.up,'var(--up)']].map(([v,col])=>{const b=a+v/tot*100,r=`${col} ${a}% ${b}%`;a=b;return r});dn.style.background=`conic-gradient(${seg.join(',')})`}else dn.style.background='var(--line)';
+ $('kpis').innerHTML=[[c.n,'dentro de lo normal','var(--okb)'],[lim,'con limitación','var(--modb)'],[c.up,'aumentadas','var(--upb)'],[asy+c.dev,'asimetrías o desviaciones','var(--sevb)']].map(([v,l,col])=>`<div class="kpi" style="--c:${col}"><b>${v}</b><span>${l}</span></div>`).join('');
+ const ord={sev:0,mod:1,dev:2,lev:3,up:4};items.sort((a,b)=>ord[a[0]]-ord[b[0]]);
+ $('find').innerHTML=tot?(items.length?`<h3>Hallazgos fuera de rango</h3><ul class="find">${items.map(([k,t])=>`<li><i class="dot" style="background:${C[k][1]}"></i>${esc(t)}</li>`).join('')}</ul>`:'<p>Todas las mediciones registradas están dentro de lo esperado.</p>'):'<p class="note">Aún no hay mediciones registradas.</p>';
+ return{c,tot,asy,items};
+}
+function ageFrom(){
+ const fn=P.datos.fnac;if(!fn)return;const ref=P.datos.fecha?new Date(P.datos.fecha):new Date(),b=new Date(fn);
+ let a=ref.getFullYear()-b.getFullYear();const m=ref.getMonth()-b.getMonth();if(m<0||(m===0&&ref.getDate()<b.getDate()))a--;
+ if(a>=0&&a<130){P.datos.edad=String(a);const e=document.querySelector('[data-k="datos.edad"]');if(e)e.value=a}}
+function calcs(){
+ const w=num(P.datos.peso),h=num(P.datos.talla);let t='—';
+ if(w&&h){const i=w/((h/100)**2);t=i.toFixed(1)+' · '+(i<18.5?'Bajo peso':i<25?'Normal':i<30?'Sobrepeso':'Obesidad')}
+ $('cimc').textContent=t;const ev=+(P.cons.eva??0);$('evaV').textContent=ev;
+ const EV=ev===0?['Sin dolor','var(--okt)']:ev<=3?['Leve','var(--okt)']:ev<=6?['Moderado','var(--levt)']:ev<=8?['Intenso','var(--modt)']:['Muy intenso','var(--sevt)'];
+ $('evaL').textContent=EV[0];$('evaV').parentNode.style.setProperty('--evc',EV[1]);progress()}
+function progress(){const ids=['fDatos','fCons','fAnt','fIns','gon','fDx'];let sum=0;
+ ids.forEach(id=>{const els=[...$(id).querySelectorAll('input:not([type=checkbox]):not([type=range]):not([type=file]):not([data-cap]),textarea')];if(!els.length)return;sum+=els.filter(e=>e.value.trim()).length/els.length});
+ const p=Math.round(sum/ids.length*100);$('ring').style.setProperty('--p',p);$('progV').textContent=p+'%';
+ REG.forEach(g=>{const n=g.rows.filter(r=>evalRow(r).out.length).length;$('rc-'+g.id).textContent=n+' de '+g.rows.length})
+}
+function refreshAll(){REG.forEach(g=>g.rows.forEach(drawRow));calcs();summary()}
+
+/* ---------- binding ---------- */
+function fill(){
+ document.querySelectorAll('[data-k]').forEach(e=>e.value=get(P,e.dataset.k)??(e.type==='range'?0:''));
+ document.querySelectorAll('[data-c]').forEach(e=>e.checked=(get(P,e.dataset.c)||[]).includes(e.value));
+ document.querySelectorAll('[data-g]').forEach(e=>{const [id,f]=e.dataset.g.split('.');const v=P.gon[id]?.[f];if(e.type==='checkbox')e.checked=!!v;else e.value=v??''});
+ document.querySelectorAll('[data-n]').forEach(e=>e.value=P.notas[e.dataset.n]||'');
+ $('std').value=P.std;$('tol').value=P.tol;refreshAll();drawAllFotos();pickList();if(typeof paintPub==='function'&&$('pubRow'))paintPub();
+}
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.k){set(P,t.dataset.k,t.value);if(t.dataset.k==='datos.fnac'||t.dataset.k==='datos.fecha')ageFrom();if(t.dataset.k==='datos.nombre')pickList();calcs()}
+ else if(t.dataset.c){const a=get(P,t.dataset.c)||[];set(P,t.dataset.c,t.checked?[...new Set([...a,t.value])]:a.filter(x=>x!==t.value))}
+ else if(t.dataset.g){const [id,f]=t.dataset.g.split('.');(P.gon[id]??={})[f]=t.type==='checkbox'?t.checked:t.value;drawRow(ROWS[id]);summary();progress()}
+ else if(t.dataset.n){P.notas[t.dataset.n]=t.value;progress()}
+ else if(t.id==='std'||t.id==='tol'){P.std=$('std').value;P.tol=Math.max(0,+$('tol').value||0);refreshAll()}
+ else return;save()});
+document.addEventListener('change',e=>{if(e.target.matches('select,input[type=checkbox]'))e.target.dispatchEvent(new Event('input',{bubbles:true}))},true);
+$('gon').addEventListener('click',e=>{const id=e.target.dataset.auto;if(!id)return;const g=REG.find(x=>x.id===id),t=regionText(g);if(!t){toast('Registre mediciones primero');return}P.notas[id]=t;$('n-'+id).value=t;save()});
+
+function pickList(){const ids=Object.keys(DB.list);if(!ids.includes(P.id))ids.unshift(P.id);$('vCount').textContent=ids.length;
+ $('pick').innerHTML=ids.map(id=>{const p=id===P.id?P:DB.list[id];return`<option value="${esc(id)}"${id===P.id?' selected':''}>${esc(p.datos?.nombre||'Ficha sin nombre')}${p.datos?.fecha?' · '+esc(p.datos.fecha):''}</option>`}).join('')}
+$('pick').onchange=e=>{DB.list[P.id]=P;P=DB.list[e.target.value];DB.cur=P.id;fill();save();scrollTo(0,0)};
+$('bNew').onclick=()=>{DB.list[P.id]=P;P=blank();fill();save();toast('Nueva ficha creada')};
+$('bDup').onclick=()=>{DB.list[P.id]=P;P={...structuredClone(P),id:blank().id};P.datos.nombre=(P.datos.nombre||'Ficha')+' (copia)';P.datos.fecha=today();fill();save();toast('Ficha duplicada: útil para reevaluaciones')};
+$('bDel').onclick=()=>$('askDel').classList.add('on');$('nDel').onclick=()=>$('askDel').classList.remove('on');
+$('yDel').onclick=()=>{delete DB.list[P.id];const ids=Object.keys(DB.list);P=ids.length?DB.list[ids[0]]:blank();$('askDel').classList.remove('on');fill();save();toast('Ficha eliminada')};
+
+/* ---------- ejemplo del documento ---------- */
+function example(){const p=blank();p.id='ejemplo-doc';p.upd=1;
+ Object.assign(p.datos,{nombre:'Jhon (ejemplo del documento)',sexo:'Masculino',ocup:'Estudiante de Fisioterapia',eval:'Grupo de cuarto semestre, Fisioterapia UTA'});
+ Object.assign(p.cons,{motivo:'Valoración goniométrica de columna, miembro superior e inferior (práctica académica).',eva:0});
+ p.ins.post='Piernas en varo (genu varo) observadas en la inspección.';
+ const v={c_rot:[66,72],c_inc:[38,30],c_flx:[30],c_ext:[40],h_flx:[166],h_ext:[45],h_abd:[157],h_add:[32],h_ri:[60],h_re:[58],t_flx:[47],t_ext:[44],t_inc:[30,30],t_rot:[29,31],ca_abd:[25],ca_add:[20],ca_fre:[65],ca_frf:[125],ca_ext:[30],ca_ri:[25],ca_re:[34],r_flx:[160],r_exd:[3],r_exv:[7],to_fpd:[20],to_fpv:[25],to_fdd:[40],to_fdv:[45],to_ip:[20],to_is:[29],to_ep:[8],to_es:[12]};
+ Object.entries(v).forEach(([k,[d,i]])=>p.gon[k]={d:String(d),i:i==null?'':String(i),ef:'Igual al esperado'});
+ return p}
+$('bEx').onclick=()=>{DB.list[P.id]=P;P=example();fill();save();toast('Ejemplo del documento cargado')};
+
+/* ---------- informe ---------- */
+function reportHTML(){
+ const d=P.datos,c=P.cons,a=P.ant,s=summary(),nm=P.std==='aaos'?'AAOS':'AO';
+ const kv=rows=>rows.some(r=>r[1]!==''&&r[1]!=null&&r[1]!=='—')?`<table class="stack"><tbody>${rows.filter(r=>r[1]!==''&&r[1]!=null&&r[1]!=='—').map(([k,v])=>`<tr><th style="width:34%">${k}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table>`:'<p style="color:#888">Sin datos registrados.</p>';
+ let h=`<h1 style="font-size:30px">Ficha de valoración fisioterapéutica</h1><p style="color:#666">Fecha de evaluación: ${esc(d.fecha||'—')} · Evaluador/a: ${esc(d.eval||'—')} · Norma: ${nm}</p>`;
+ h+='<h2>Datos personales</h2>'+kv([['Nombre',d.nombre],['Documento',d.ci],['Historia clínica',d.hc],['Fecha de nacimiento',d.fnac],['Edad',d.edad?d.edad+' años':''],['Sexo',d.sexo],['Estado civil',d.ecivil],['Ocupación',d.ocup],['Teléfono',d.tel],['Dirección',d.dir],['Dominancia',d.dom],['Peso',d.peso?d.peso+' kg':''],['Talla',d.talla?d.talla+' cm':''],['IMC',imcText(P)]]);
+ h+='<h2>Consulta médica</h2>'+kv([['Remitido por',c.remite],['Diagnóstico médico',c.dxm],['Motivo de consulta',c.motivo],['Enfermedad actual',c.actual],['Dolor (EVA)',c.eva!=null?c.eva+'/10':''],['Localización',c.loc],['Tipo de dolor',c.tipo],['Agravantes',c.agr],['Atenuantes',c.ate],['Signos vitales',[c.pa&&'PA '+c.pa,c.fc&&'FC '+c.fc,c.fr&&'FR '+c.fr,c.spo&&'SpO₂ '+c.spo+'%',c.temp&&'T '+c.temp+' °C'].filter(Boolean).join(' · ')]]);
+ h+='<h2>Antecedentes</h2>'+kv([['Patológicos',[...(a.cond||[]),a.pat].filter(Boolean).join(', ')],['Quirúrgicos',a.qx],['Traumáticos',a.trau],['Familiares',a.fam],['Farmacológicos',a.farm],['Alergias',a.alerg],['Actividad física',a.act],['Tabaco',a.tab],['Alcohol',a.alc]]);
+ h+='<h2>Inspección</h2>'+kv([['Postura',P.ins.post],['Marcha',P.ins.marcha],['Piel',P.ins.piel],['Palpación',P.ins.palp],['Ayudas técnicas',P.ins.ayuda]]);
+ h+='<h2>Evaluación goniométrica</h2>';
+ REG.forEach(g=>{const rows=g.rows.filter(r=>evalRow(r).out.length),FT=P.fotos?.[g.id]||[];if(!rows.length&&!FT.length)return;
+  h+=`<h3>${g.name}</h3>`;if(rows.length)h+=`<table class="stack"><thead><tr><th>Movimiento</th><th>Referencia ${nm}</th><th>Der.</th><th>Izq.</th><th>End feel</th><th>Interpretación</th></tr></thead><tbody>`+rows.map(r=>{const {out,asym,g:x}=evalRow(r),u=r.u||'°',[lo,hi]=refOf(r);const dv=out.find(o=>o.s==='d'),iv=out.find(o=>o.s==='i');
+  return`<tr><td>${r.m}${x.dolor?' (dolor)':''}</td><td class="n">${lo}–${hi} ${u}</td><td class="n">${dv?dv.v+u:''}</td><td class="n">${iv?iv.v+u:''}</td><td>${esc(x.ef||'')}</td><td>${out.map(o=>(r.bi?o.l+' ':'')+C[o.k][0]).join('; ')}${asym?'; asimetría '+asym+u:''}</td></tr>`}).join('')+'</tbody></table>';
+  const n=P.notas[g.id]||regionText(g);if(n)h+=`<p>${esc(n)}</p>`;
+  if(FT.length)h+=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin:8px 0 16px">${FT.map(f=>`<figure style="margin:0"><img src="${String(f.src).startsWith('data:image/')?f.src:''}" alt="" style="width:100%;border-radius:10px"><figcaption style="font-size:12px;color:#777">${esc(f.cap||'')}</figcaption></figure>`).join('')}</div>`});
+ h+=`<h2>Resumen</h2><p>${s.tot} mediciones: ${s.c.n} normales, ${s.c.lev+s.c.mod+s.c.sev} con limitación, ${s.c.up} aumentadas, ${s.asy+s.c.dev} asimetrías o desviaciones.</p>`;
+ h+=kv([['Interpretación clínica',P.dx.interp],['Diagnóstico fisioterapéutico',P.dx.dxf],['Objetivos',P.dx.obj],['Plan de tratamiento',P.dx.plan],['Observaciones',P.dx.obs]]);
+ h+='<p style="margin-top:40px">______________________________<br>Firma del fisioterapeuta</p>';
+ return h}
+$('bRep').onclick=$('bRep2').onclick=()=>{$('rep').innerHTML=reportHTML();$('modal').classList.add('on');$('bClose').focus()};
+$('bClose').onclick=()=>$('modal').classList.remove('on');
+$('modal').onclick=e=>{if(e.target.id==='modal')$('modal').classList.remove('on')};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('modal').classList.remove('on')});
+const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+if(inFrame)$('bPrint').style.display='none';
+$('bPrint').onclick=()=>{const w=window.open('','_blank');if(!w){toast('Use “Descargar informe” y luego imprima');return}w.document.write(fullDoc());w.document.close();setTimeout(()=>w.print(),400)};
+const fname=ext=>('ficha-'+(P.datos.nombre||'paciente')).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/-+$/,'')+'.'+ext;
+const fullDoc=()=>`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Ficha fisioterapéutica</title><style>@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap");body{font:14px/1.55 "Plus Jakarta Sans",Arial,sans-serif;color:#2d2b3d;max-width:820px;margin:30px auto;padding:0 20px}h1{color:#5a4bd1}h2{background:#ece7ff;border-radius:10px;padding:6px 12px;margin-top:26px;font-size:18px}table{width:100%;border-collapse:collapse;margin:8px 0 14px}th,td{border-bottom:1px solid #ebe8f5;padding:6px 8px;text-align:left;vertical-align:top}td.n{text-align:right;white-space:nowrap}thead th{background:#dcf4ea}@media print{h2{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body>${reportHTML()}</body></html>`;
+let DL=null;
+async function dl(name,data,mime){
+ if(DL){try{await DL.save({filename:name,data});toast('Archivo descargado')}catch(e){if(e?.code!=='declined')toast('No se pudo descargar aquí; use “Copiar”')}return}
+ try{const u=URL.createObjectURL(new Blob([data],{type:mime}));const a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}catch(e){toast('No se pudo descargar; use “Copiar”')}
+}
+$('bDl').onclick=()=>dl(fname('html'),fullDoc(),'text/html');
+$('bJson').onclick=()=>dl(fname('json'),JSON.stringify({app:'fichaFT',v:1,exportado:new Date().toISOString(),total:1,fichas:[P]},null,2),'application/json');
+async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){toast('El navegador no permitió copiar')}}
+$('bCopy').onclick=()=>copy(JSON.stringify({app:'fichaFT',v:1,fichas:[P]}),'Datos copiados');
+$('bTxt').onclick=()=>copy($('rep').innerText,'Informe copiado como texto');
+
+
+const navs=[...document.querySelectorAll('nav.sec a')];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)navs.forEach(a=>{const on=a.getAttribute('href')==='#'+e.target.id;a.classList.toggle('on',on);if(on){const w=a.parentNode;w.scrollTo({left:a.offsetLeft-w.clientWidth/2+a.offsetWidth/2})}})}),{rootMargin:'-45% 0px -50% 0px'});
+document.querySelectorAll('main section').forEach(x=>io.observe(x));
+
+/* ---------- fichas guardadas (panel) ---------- */
+const norm=x=>String(x??'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const LBL=[];Object.values(F).forEach(fs=>fs.forEach(([k,l])=>{if(k[0]!=='@')LBL.push([k,l])}));
+const allF=()=>{DB.list[P.id]=P;return Object.values(DB.list)};
+const allData=()=>{const f=allF();return{app:'fichaFT',v:1,exportado:new Date().toISOString(),total:f.length,fichas:f}};
+function withP(p,fn){const o=P;P=p;try{return fn()}finally{P=o}}
+function stats(p){return withP(p,()=>{const c={n:0,lim:0,up:0,tot:0};const hall=[];REG.forEach(g=>g.rows.forEach(r=>{evalRow(r).out.forEach(o=>{c.tot++;if(o.k==='n')c.n++;else if(o.k==='up')c.up++;else c.lim++;hall.push([`${g.name} · ${r.m}`,C[o.k][0]])})}));
+ const notes=REG.map(g=>[`Interpretación de ${g.name.toLowerCase()}`,p.notas?.[g.id]||'']);return{c,hall,notes}})}
+function fieldsOf(p,st){const out=LBL.map(([k,l])=>{const v=get(p,k);return[l,Array.isArray(v)?v.join(', '):v]});
+ st.hall.forEach(([a,b])=>out.push([a,b]));st.notes.forEach(x=>out.push(x));
+ REG.forEach(g=>g.rows.forEach(r=>{const e=p.gon?.[r.id]?.ef;if(e)out.push([`${g.name} · ${r.m} (end feel)`,e])}));
+ REG.forEach(g=>(p.fotos?.[g.id]||[]).forEach(f=>{if(f.cap)out.push([`Foto de ${g.name.toLowerCase()}`,f.cap])}));
+ return out.filter(x=>x[1]!==''&&x[1]!=null)}
+function snippet(text,term){const t=String(text),n=norm(t),i=n.indexOf(term);if(i<0)return esc(t.slice(0,90));
+ const a=Math.max(0,i-40),b=Math.min(t.length,i+term.length+50);return(a?'…':'')+esc(t.slice(a,i))+'<mark>'+esc(t.slice(i,i+term.length))+'</mark>'+esc(t.slice(i+term.length,b))+(b<t.length?'…':'')}
+const initials=n=>(String(n||'').replace(/\(.*?\)/g,'').trim().split(/\s+/).map(w=>(w.match(/\p{L}/u)||[''])[0]).filter(Boolean).slice(0,2).join('')||'?').toUpperCase();
+let delAsk=null;
+/* ---- archivo compartido (backend: base de datos del artifact) ---- */
+let FILEMODE=false,fileTried=false,SRC='local',SDB=null,USR=null,UID=null,CANW=null,IS_OWNER=false,SH=[],shState='init',shUnsub=null,shTimer=null;
+const SH_COL='fichas';
+function sanitize(p,hide){const x=structuredClone(p);if(hide){['ci','tel','dir','fnac'].forEach(k=>{if(x.datos)delete x.datos[k]})}return x}
+function shBy(id){return SH.find(s=>s.id===id)}
+function srcItems(){
+ if(SRC==='shared')return SH.map(s=>({p:fix(structuredClone(s.ficha||{})),sh:s}));
+ return allF().map(p=>({p,sh:shBy(p.id)}));
+}
+function setSrc(s){SRC=s;delAsk=null;document.querySelectorAll('.vtab').forEach(b=>b.classList.toggle('on',b.dataset.src===s));renderVault()}
+function renderVault(){
+ const q=norm($('vq').value).trim(),terms=q?q.split(/\s+/):[],fl=$('vf').value,so=$('vs').value,shared=SRC==='shared';
+ $('tLocal').textContent=allF().length;$('tShared').textContent=SDB||FILEMODE?SH.length:'—';
+ const msg=$('shMsg');msg.hidden=!shared;
+ if(shared){msg.textContent=FILEMODE?'Fichas guardadas en el archivo fichas.json de esta página. Para agregar las suyas: descargue “fichas.json actualizado” abajo y súbalo al repositorio reemplazando el anterior.':!SDB?'No se encontró un archivo compartido. En GitHub Pages, suba un archivo fichas.json junto a esta página (puede generarlo abajo con “fichas.json actualizado”).':
+  shState==='loading'?'Cargando el archivo compartido…':shState==='slow'?'El archivo compartido no responde todavía; se mostrará en cuanto conecte.':shState==='error'?'No se pudo leer el archivo compartido en esta vista.':
+  (CANW===false?'Puede buscar y abrir las fichas publicadas. Su acceso es de solo lectura: para publicar, el propietario debe darle permiso de Colaborador.':'Fichas publicadas por todas las personas con acceso a esta página. Se actualiza en vivo.')}
+ const items=srcItems().map(x=>{const st=stats(x.p),fs=fieldsOf(x.p,st);return{...x,st,fs,blob:norm(fs.map(y=>y[0]+' '+y[1]).join(' | '))}});
+ let list=items.filter(x=>terms.every(t=>x.blob.includes(t)));
+ list=list.filter(x=>fl==='all'||(fl==='lim'&&x.st.c.lim>0)||(fl==='ok'&&x.st.c.tot>0&&x.st.c.lim===0)||(fl==='none'&&x.st.c.tot===0));
+ const tm=x=>shared?Date.parse(x.sh?.publicado||0)||0:(x.p.upd||0);
+ list.sort((a,b)=>so==='name'?String(a.p.datos?.nombre||'').localeCompare(String(b.p.datos?.nombre||''),'es'):so==='fecha'?String(b.p.datos?.fecha||'').localeCompare(String(a.p.datos?.fecha||'')):tm(b)-tm(a));
+ const withLim=items.filter(x=>x.st.c.lim>0).length,meas=items.reduce((s,x)=>s+x.st.c.tot,0);
+ $('vStats').innerHTML=[[items.length,shared?'fichas publicadas':'fichas en este navegador','var(--butter)'],[withLim,'con limitaciones','var(--modb)'],[meas,'mediciones en total','var(--okb)'],[list.length,q||fl!=='all'?'resultados de la búsqueda':'mostradas','var(--lav)']].map(([v,l,c])=>`<div class="kpi" style="--c:${c}"><b>${v}</b><span>${l}</span></div>`).join('');
+ $('vInfo').textContent=terms.length?`Buscando “${$('vq').value.trim()}” en todos los campos de cada ficha.`:'';
+ const TT=['lav','sky','mint','butter','peach','rose'];
+ window.__vlist=list;
+ $('vList').innerHTML=list.length?list.map(({p,st,fs,sh})=>{const d=p.datos||{},c=st.c,cur=p.id===P.id&&!shared,id=esc(p.id);
+  let sn='';if(terms.length){const t=terms[0],hit=fs.find(x=>norm(x[0]+' '+x[1]).includes(t));if(hit){const inVal=norm(hit[1]).includes(t);sn=`<div class="snip"><b>${esc(hit[0])}:</b> ${inVal?snippet(hit[1],t):esc(String(hit[1]).slice(0,90))}</div>`}}
+  const ti=TT[[...String(p.id)].reduce((a,ch)=>a+ch.charCodeAt(0),0)%TT.length],ask=delAsk===p.id;
+  const mine=sh&&!FILEMODE&&(sh.autor===UID||IS_OWNER),canDel=shared?(mine&&CANW!==false):true;
+  const pub=sh&&sh.publicado?`<div class="pubby">${shared?(FILEMODE?'En fichas.json · ':'Publicada por <span data-uid="'+esc(sh.autor||'')+'">alguien</span> · '):''}${esc(new Date(sh.publicado).toLocaleString('es',{dateStyle:'medium',timeStyle:'short'}))}${!shared?(FILEMODE?' · <b>también en fichas.json</b>':' · <b>en el archivo compartido</b>'):''}</div>`:(sh&&FILEMODE&&!shared?'<div class="pubby"><b>También en fichas.json</b></div>':'');
+  const acts=ask?`<span style="font-size:14px;align-self:center">${shared?'¿Quitar del archivo compartido?':'¿Eliminar de este navegador?'}</span><button data-va="del2" data-id="${id}">Sí</button><button data-va="no">No</button>`:
+   `<button class="pri" data-va="open" data-id="${id}">${shared?'Abrir copia':'Abrir'}</button><button data-va="rep" data-id="${id}">Informe</button><button data-va="pdf" data-id="${id}">PDF</button><button data-va="json" data-id="${id}">.json</button>${!shared&&SDB&&CANW!==false?`<button class="soft" data-va="pub" data-id="${id}">${sh?'Actualizar publicación':'Publicar'}</button>`:''}${canDel?`<button class="ghost" data-va="del" data-id="${id}">${shared?'Quitar':'Eliminar'}</button>`:''}`;
+  return`<article class="vcard${cur?' cur':''}" style="--t:var(--${ti})"><div class="vtop"><div class="av">${esc(initials(d.nombre))}</div><div><h3>${esc(d.nombre||'Ficha sin nombre')}</h3><div class="meta">${[d.ci&&'CI '+d.ci,d.edad&&d.edad+' años',d.sexo,d.fecha&&'Evaluado '+d.fecha].filter(Boolean).map(esc).join(' · ')||'Sin datos personales'}</div></div>${cur?'<span class="badge">Abierta</span>':''}</div>
+  <p class="vdx">${esc(p.cons?.dxm?'Dx: '+p.cons.dxm:p.cons?.motivo||'Sin diagnóstico ni motivo registrado')}</p>
+  <div class="chips"><span style="background:var(--lav)">${c.tot} ${c.tot===1?'medición':'mediciones'}</span>${c.tot?`<span style="background:var(--okb);color:var(--okt)">${c.n} normales</span><span style="background:var(--modb);color:var(--modt)">${c.lim} con limitación</span>${c.up?`<span style="background:var(--upb);color:var(--upt)">${c.up} aumentadas</span>`:''}`:''}</div>
+  ${sn}${pub}<div class="vact">${acts}</div></article>`}).join(''):`<div class="empty">${items.length?'Ninguna ficha coincide con la búsqueda.':shared?(SDB||FILEMODE?'Aún no hay fichas publicadas. Abra una ficha y use “Publicar en el archivo compartido”.':'Archivo compartido no disponible en esta vista.'):'Todavía no hay fichas guardadas en este navegador.'}</div>`;
+ if($('vJson').open)$('vPre').textContent=JSON.stringify(allData(),null,2);
+ names();
+}
+async function names(){if(!USR)return;const els=[...document.querySelectorAll('[data-uid]')];const ids=[...new Set(els.map(e=>e.dataset.uid).filter(Boolean))];if(!ids.length)return;
+ try{const ps=await USR.profiles(ids);els.forEach(e=>{const pr=ps[e.dataset.uid];e.textContent=pr?.isMe?'usted':(pr?.name||'un colaborador')})}catch(_){}}
+function openFicha(id){DB.list[P.id]=P;P=DB.list[id];DB.cur=id;fill();save(1)}
+function adoptShared(id){const s=shBy(id);if(!s)return;const loc=DB.list[id]||(P.id===id?P:null);const x=fix(structuredClone(s.ficha));
+ if(!loc||(x.upd||0)>=(loc.upd||0)){DB.list[P.id]=P;DB.list[id]=x}openFicha(id)}
+async function publish(p,hide){
+ if(!SDB){toast('El archivo compartido solo funciona desde el enlace de Claude');return false}
+ const sh0=await shrinkForShare(sanitize(p,hide)),body=sh0.body;const prev=shBy(p.id);
+ try{await SDB.collection(SH_COL).doc(p.id).set({ficha:body,autor:prev?.autor||UID||'',publicado:new Date().toISOString(),nombre:String(body.datos?.nombre||''),oculto:!!hide});toast((prev?'Publicación actualizada':'Ficha publicada en el archivo compartido')+sh0.note);return true}
+ catch(e){toast(e?.code==='invalid_argument'?'No tiene permiso para publicar en este archivo':e?.code==='quota_exceeded'?'El archivo compartido está lleno; quite fichas antiguas':'No se pudo publicar; intente de nuevo');if(e?.code==='invalid_argument'){CANW=false;paintPub()}return false}}
+$('vList').addEventListener('click',async e=>{const b=e.target.closest('[data-va]');if(!b)return;const id=b.dataset.id,a=b.dataset.va,shared=SRC==='shared';
+ if(a==='open'){shared?adoptShared(id):openFicha(id);location.hash='datos';scrollTo(0,0)}
+ else if(a==='rep'){if(shared){const s=shBy(id);if(!s)return;const x=fix(structuredClone(s.ficha));$('rep').innerHTML=withP(x,reportHTML);fill()}else{openFicha(id);$('rep').innerHTML=reportHTML()}$('modal').classList.add('on');renderVault()}
+ else if(a==='json'){const p=shared?shBy(id)?.ficha:(DB.list[id]||P);if(!p)return;dl(withP(p,()=>fname('json')),JSON.stringify({app:'fichaFT',v:1,exportado:new Date().toISOString(),total:1,fichas:[p]},null,2),'application/json')}
+ else if(a==='pdf'){const p=shared?shBy(id)?.ficha:(DB.list[id]||(P.id===id?P:null));if(p)pdfOf([structuredClone(p)],pdfName(fix(structuredClone(p))))}
+ else if(a==='pub'){b.disabled=true;await publish(DB.list[id]||P,$('pubHide').checked);b.disabled=false}
+ else if(a==='del'){delAsk=id;renderVault()}
+ else if(a==='no'){delAsk=null;renderVault()}
+ else if(a==='del2'){delAsk=null;
+  if(shared){try{await SDB.collection(SH_COL).doc(id).delete();toast('Ficha quitada del archivo compartido')}catch(err){toast('No se pudo quitar la ficha')}}
+  else{delete DB.list[id];if(id===P.id){const ids=Object.keys(DB.list);P=ids.length?DB.list[ids[0]]:blank();fill()}save(1);pickList();renderVault();toast('Ficha eliminada de este navegador')}}});
+function paintPub(){const ok=!!SDB&&CANW!==false,sh=shBy(P.id);
+ document.querySelectorAll('.pubBtn').forEach(b=>{b.hidden=!ok;b.textContent=sh?'Actualizar en el archivo compartido':'Publicar en el archivo compartido'});
+ $('pubRow').hidden=!ok;$('pubState').textContent=sh?'Esta ficha está publicada · '+new Date(sh.publicado).toLocaleString('es',{dateStyle:'medium',timeStyle:'short'}):'Esta ficha aún no está publicada.'}
+document.querySelectorAll('.pubBtn').forEach(b=>b.onclick=async()=>{if(!(P.datos?.nombre||'').trim()){toast('Escriba al menos el nombre antes de publicar');return}b.disabled=true;await publish(P,$('pubHide').checked);b.disabled=false});
+document.querySelectorAll('.vtab').forEach(b=>b.onclick=()=>setSrc(b.dataset.src));
+async function loadFile(){if(fileTried||SDB)return;fileTried=true;
+ try{const r=await fetch('fichas.json',{cache:'no-store'});if(!r.ok)return;const j=await r.json();const arr=(Array.isArray(j)?j:j.fichas||[]).filter(x=>x&&typeof x==='object'&&typeof x.id==='string');
+  SH=arr.map(f=>({id:f.id,ficha:f,autor:'',publicado:f.upd?new Date(f.upd).toISOString():(j.exportado||'')}));FILEMODE=true;CANW=false;shState='ok';
+  if(location.hash==='#fichas'&&SRC==='local')setSrc('shared');renderIf()}catch(_){}}
+async function initShared(){
+ if(!window.claude?.use){loadFile();return}
+ try{SDB=await window.claude.use('db');USR=await window.claude.use('user')}catch(_){SDB=null}
+ if(!SDB){loadFile();renderIf();return}
+ if(USR){try{UID=await USR.id();IS_OWNER=await USR.isOwner();CANW=await USR.can('data.write')}catch(_){}}
+ shState='loading';shTimer=setTimeout(()=>{if(shState==='loading'){shState='slow';renderIf()}},10000);
+ shUnsub=SDB.collection(SH_COL).onSnapshot(snap=>{SH=snap.docs.filter(d=>d.exists).map(d=>({id:d.id,...d.data()})).filter(s=>s.ficha&&typeof s.ficha==='object');if(!snap.metadata.fromCache){clearTimeout(shTimer);shState='ok'}else if(shState==='loading')shState='ok';paintPub();renderIf()},
+  err=>{clearTimeout(shTimer);shState='error';renderIf()});
+ if(location.hash==='#fichas'&&SRC==='local')setSrc('shared');paintPub();renderIf()}
+function renderIf(){if(location.hash==='#fichas')renderVault();paintPub()}
+['vq','vf','vs'].forEach(id=>$(id).addEventListener('input',renderVault));
+$('vJson').addEventListener('toggle',()=>{if($('vJson').open)$('vPre').textContent=JSON.stringify(allData(),null,2)});
+const dlAll=()=>dl('fichas-fisioterapia-'+today()+'.json',JSON.stringify(allData(),null,2),'application/json');
+$('bJsonAll').onclick=$('bJsonAll2').onclick=dlAll;
+$('bFileJson').onclick=()=>{const m={};SH.forEach(s=>{if(s.ficha)m[s.id]=s.ficha});allF().forEach(p=>{const o=m[p.id];if(!o||(p.upd||0)>=(o.upd||0))m[p.id]=sanitize(p,$('fileHide').checked)});
+ const f=Object.values(m);dl('fichas.json',JSON.stringify({app:'fichaFT',v:1,exportado:new Date().toISOString(),total:f.length,fichas:f},null,2),'application/json');
+ toast(f.length+' fichas en el archivo: súbalo al repositorio como fichas.json')};
+$('bCopyAll').onclick=()=>copy(JSON.stringify(allData()),'JSON de todas las fichas copiado');
+$('bVault').onclick=$('bOpenV').onclick=()=>{location.hash='fichas'};
+$('bBack').onclick=()=>{location.hash='datos'};
+$('bNew2').onclick=()=>{$('bNew').click();location.hash='datos'};
+function fix(x){x.gon??={};x.notas??={};x.datos??={};x.cons??={};x.ant??={cond:[]};x.ins??={};x.dx??={};x.std??='ao';x.tol??=10;x.fotos??={};return x}
+document.querySelectorAll('.imp').forEach(inp=>inp.onchange=async e=>{const f=e.target.files[0];if(!f)return;
+ try{const j=JSON.parse(await f.text());const arr=(Array.isArray(j)?j:j.fichas||(j.datos?[j]:[])).filter(x=>x&&typeof x==='object');if(!arr.length)throw 0;
+  DB.list[P.id]=P;let add=0,up=0,same=0;
+  arr.forEach(x=>{fix(x);if(typeof x.id!=='string'||!x.id)x.id=blank().id;const ex=DB.list[x.id];
+   if(!ex){DB.list[x.id]=x;add++}else if((x.upd||0)>(ex.upd||0)){DB.list[x.id]=x;up++;if(x.id===P.id)P=x}else same++});
+  try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(_){}
+  fill();renderVault();toast(`Importadas: ${add} nuevas, ${up} actualizadas${same?', '+same+' ya estaban':''}`)}
+ catch(err){toast('El archivo no es un JSON de fichas válido')}e.target.value=''});
+let wasV=false;
+function route(){const v=location.hash==='#fichas';const back=wasV&&!v;wasV=v;$('vault').hidden=!v;document.querySelector('main').hidden=v;
+ document.querySelectorAll('nav.sec a').forEach(a=>{if(a.classList.contains('vlink'))a.classList.toggle('on',v);else if(v)a.classList.remove('on')});
+ if(v){delAsk=null;if(!window.__vv&&(SDB||FILEMODE)&&SH.length){window.__vv=1;SRC='shared';document.querySelectorAll('.vtab').forEach(b=>b.classList.toggle('on',b.dataset.src==='shared'))}renderVault();scrollTo(0,document.querySelector('nav.sec').offsetTop)}
+ else if(back){const el=document.getElementById(location.hash.slice(1));if(el)requestAnimationFrame(()=>el.scrollIntoView())}}
+addEventListener('hashchange',route);
+/* ---------- fotos por segmento ---------- */
+function imcText(p){const w=num(p.datos?.peso),h=num(p.datos?.talla);if(!(w&&h))return'';const i=w/((h/100)**2);return i.toFixed(1)+' · '+(i<18.5?'Bajo peso':i<25?'Normal':i<30?'Sobrepeso':'Obesidad')}
+function loadImg(src){return new Promise((ok,ko)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=ko;im.src=src})}
+async function toJpeg(src,max,q){const im=await loadImg(src);let w=im.naturalWidth,h=im.naturalHeight;const k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
+ const cv=document.createElement('canvas');cv.width=w;cv.height=h;const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,w,h);cx.drawImage(im,0,0,w,h);return{src:cv.toDataURL('image/jpeg',q),w,h}}
+const readURL=f=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=ko;r.readAsDataURL(f)});
+function drawFotos(gid){const el=$('fg-'+gid);if(!el)return;const L=P.fotos?.[gid]||[];
+ el.innerHTML=L.length?L.map((f,i)=>`<figure class="ph"><button class="phimg" data-zoom="${gid}.${i}" aria-label="Ampliar foto"><img alt="Foto ${i+1} de ${esc(REG.find(g=>g.id===gid).name)}"></button><input data-cap="${gid}.${i}" placeholder="Descripción (ej. flexión derecha)" aria-label="Descripción de la foto"><button class="phdel" data-phdel="${gid}.${i}" aria-label="Quitar foto">×</button></figure>`).join(''):'<p class="note" style="margin:0">Aún no hay fotos de este segmento.</p>';
+ el.querySelectorAll('figure').forEach((fg,i)=>{fg.querySelector('img').src=L[i].src;fg.querySelector('input').value=L[i].cap||''})}
+function drawAllFotos(){REG.forEach(g=>drawFotos(g.id))}
+$('gon').addEventListener('change',async e=>{const inp=e.target.closest('input[data-ph]');if(!inp)return;const gid=inp.dataset.ph,files=[...inp.files];inp.value='';if(!files.length)return;
+ P.fotos??={};const L=P.fotos[gid]??=[];let bad=0;toast('Procesando '+files.length+' foto(s)…');
+ for(const f of files){try{const u=await readURL(f);const j=await toJpeg(u,1100,.74);L.push({...j,cap:''})}catch(_){bad++}}
+ drawFotos(gid);save(1);progress();toast(bad?`${files.length-bad} foto(s) agregadas; ${bad} no se pudieron leer (use JPG o PNG)`:'Fotos agregadas')});
+$('gon').addEventListener('click',e=>{const d=e.target.closest('[data-phdel]');if(d){const [g,i]=d.dataset.phdel.split('.');P.fotos[g].splice(+i,1);drawFotos(g);save();return}
+ const z=e.target.closest('[data-zoom]');if(z){const [g,i]=z.dataset.zoom.split('.');const f=P.fotos[g][+i];$('lbImg').src=f.src;$('lbCap').textContent=f.cap||'';$('lb').classList.add('on')}});
+$('gon').addEventListener('input',e=>{const c=e.target.closest('[data-cap]');if(!c)return;e.stopPropagation();const [g,i]=c.dataset.cap.split('.');if(P.fotos?.[g]?.[+i]){P.fotos[g][+i].cap=c.value;save()}},true);
+$('lb').onclick=()=>$('lb').classList.remove('on');
+async function shrinkForShare(body){const lim=240000;if(JSON.stringify(body).length<lim)return{body,note:''};
+ for(const [mx,q] of [[640,.6],[420,.5],[300,.45]]){const out=structuredClone(body);for(const g in (out.fotos||{})){for(const f of out.fotos[g]){try{Object.assign(f,await toJpeg(f.src,mx,q))}catch(_){}}}if(JSON.stringify(out).length<lim)return{body:out,note:' (fotos reducidas)'}}
+ const out=structuredClone(body);delete out.fotos;return{body:out,note:' sin fotos: eran demasiado pesadas para el archivo compartido'}}
+
+/* ---------- PDF (generador propio, sin librerías) ---------- */
+const WID={"r":[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,761,556,278,222,556,333,1000,556,556,333,1000,667,333,1000,278,611,278,278,222,222,333,333,350,556,1000,333,1000,500,333,944,278,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500],"b":[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,761,556,278,278,556,500,1000,556,556,333,1000,667,333,1000,278,611,278,278,278,278,500,500,350,556,1000,333,1000,556,333,944,278,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556]};
+const CP1252={8364:128,8218:130,402:131,8222:132,8230:133,8224:134,8225:135,710:136,8240:137,352:138,8249:139,338:140,381:142,8216:145,8217:146,8220:147,8221:148,8226:149,8211:150,8212:151,732:152,8482:153,353:154,8250:155,339:156,382:158,376:159};
+const penc=s=>{let o='';for(const ch of String(s??'')){const c=ch.codePointAt(0);if((c>=32&&c<127)||(c>=160&&c<256))o+=String.fromCharCode(c);else if(CP1252[c])o+=String.fromCharCode(CP1252[c]);else if(c===8322)o+='2';else if(c===10)o+=' ';else if(c===9||c===13)o+=' ';else o+='?'}return o};
+const ptw=(e,sz,b)=>{const w=WID[b?'b':'r'];let t=0;for(let i=0;i<e.length;i++)t+=w[e.charCodeAt(i)-32]??556;return t*sz/1000};
+const pesc=s=>s.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+const hex=c=>{const n=parseInt(c.slice(1),16);return[(n>>16&255)/255,(n>>8&255)/255,(n&255)/255].map(v=>v.toFixed(3)).join(' ')};
+function pwrap(text,sz,b,maxW){const out=[];String(text??'').split(/\n/).forEach(par=>{const words=penc(par).split(' ');let line='';
+ for(let w of words){while(ptw(w,sz,b)>maxW){let k=w.length;while(k>1&&ptw(w.slice(0,k),sz,b)>maxW)k--;if(line){out.push(line);line=''}out.push(w.slice(0,k));w=w.slice(k)}
+  const t=line?line+' '+w:w;if(ptw(t,sz,b)>maxW&&line){out.push(line);line=w}else line=t}out.push(line)});return out}
+class PdfDoc{constructor(){this.W=595;this.H=842;this.M=40;this.pages=[];this.imgs=[];this.np()}
+ np(){this.cur=[];this.pages.push(this.cur);this.y=this.H-46}
+ need(h){if(this.y-h<52)this.np()}
+ t(x,y,e,sz,b,c){this.cur.push(`BT /${b?'F2':'F1'} ${sz} Tf ${hex(c||'#2d2b3d')} rg ${x.toFixed(2)} ${y.toFixed(2)} Td (${pesc(e)}) Tj ET`)}
+ box(x,y,w,h,c){this.cur.push(`${hex(c)} rg ${x.toFixed(2)} ${y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re f`)}
+ ln(x1,y1,x2,y2,c,w){this.cur.push(`${hex(c||'#e3e0ef')} RG ${w||.6} w ${x1.toFixed(2)} ${y1.toFixed(2)} m ${x2.toFixed(2)} ${y2.toFixed(2)} l S`)}
+ img(f,x,y,dw,dh){const bin=atob(String(f.src).split(',')[1]||'');if(!bin)return;const id=this.imgs.length;this.imgs.push({bin,w:f.w,h:f.h});this.cur.push(`q ${dw.toFixed(2)} 0 0 ${dh.toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)} cm /Im${id} Do Q`)}
+ band(title,sub){this.box(0,this.H-96,this.W,96,'#ece7ff');this.box(0,this.H-100,this.W,4,'#a690f4');this.t(this.M,this.H-48,penc(title),20,true,'#2d2b3d');this.t(this.M,this.H-70,penc(sub),9.5,false,'#5d5a70');this.y=this.H-122}
+ h2(text,tint){this.need(56);this.box(this.M,this.y-22,this.W-2*this.M,24,tint||'#ece7ff');this.t(this.M+10,this.y-15.5,penc(text),11.5,true);this.y-=32}
+ h3(text){this.need(44);this.t(this.M,this.y-11,penc(text),10.5,true,'#5a4bd1');this.y-=18}
+ para(text,sz,c){sz=sz||9.5;pwrap(text,sz,false,this.W-2*this.M).forEach(l=>{this.need(sz*1.5);this.t(this.M,this.y-sz,l,sz,false,c);this.y-=sz*1.45});this.y-=6}
+ kv(rows){rows=rows.filter(r=>r[1]!==''&&r[1]!=null);if(!rows.length){this.para('Sin datos registrados.',9,'#8a879c');return}
+  const lw=150,vw=this.W-2*this.M-lw-8;rows.forEach(([k,v])=>{const ls=pwrap(v,9.5,false,vw),h=ls.length*12.5+8;this.need(h);
+   this.t(this.M,this.y-11,penc(k),8.8,true,'#6d6a80');ls.forEach((l,i)=>this.t(this.M+lw+8,this.y-11-i*12.5,l,9.5));this.y-=h;this.ln(this.M,this.y+2,this.W-this.M,this.y+2)});this.y-=8}
+ table(head,rows,ws){const tot=this.W-2*this.M,W=ws.map(w=>w*tot),sz=8.6,lh=11;
+  const hdr=()=>{this.box(this.M,this.y-18,tot,18,'#dcf4ea');let x=this.M;head.forEach((h,i)=>{this.t(x+5,this.y-12.5,penc(h),8.2,true,'#1e6a4b');x+=W[i]});this.y-=20};
+  this.need(40);hdr();rows.forEach(r=>{const cells=r.cells.map((c,i)=>pwrap(c,sz,false,W[i]-10)),h=Math.max(...cells.map(c=>c.length))*lh+8;
+   if(this.y-h<52){this.np();hdr()}let x=this.M;cells.forEach((ls,i)=>{ls.forEach((l,j)=>{const isN=r.num&&r.num.includes(i);const tx=isN?x+W[i]-5-ptw(l,sz,false):x+5;this.t(tx,this.y-10-j*lh,l,sz,i===r.cells.length-1&&r.color?true:false,i===r.cells.length-1?r.color:undefined)});x+=W[i]});
+   this.y-=h;this.ln(this.M,this.y+2,this.W-this.M,this.y+2)});this.y-=8}
+ photos(L){if(!L?.length)return;const gap=12,cw=(this.W-2*this.M-gap)/2,mh=200;
+  for(let i=0;i<L.length;i+=2){const pair=L.slice(i,i+2).map(f=>{const w=f.w||4,h=f.h||3,k=Math.min(cw/w,mh/h);return{f,dw:w*k,dh:h*k}});const rh=Math.max(...pair.map(p=>p.dh))+20;this.need(rh);
+   pair.forEach((p,j)=>{const x=this.M+j*(cw+gap)+(cw-p.dw)/2;this.img(p.f,x,this.y-p.dh,p.dw,p.dh);const cap=pwrap(p.f.cap||'',8.2,false,cw)[0]||'';if(cap)this.t(this.M+j*(cw+gap),this.y-p.dh-11,cap,8.2,false,'#6d6a80')});this.y-=rh}this.y-=4}
+ bytes(){const N=this.pages.length;this.pages.forEach((pg,i)=>{pg.push(`BT /F1 7.5 Tf ${hex('#8a879c')} rg ${this.M} 26 Td (${pesc(penc('Ficha de valoración fisioterapéutica'))}) Tj ET`);const s=penc(`Página ${i+1} de ${N}`);pg.push(`BT /F1 7.5 Tf ${hex('#8a879c')} rg ${(this.W-this.M-ptw(s,7.5,false)).toFixed(2)} 26 Td (${pesc(s)}) Tj ET`)});
+  const objs=[];const add=s=>(objs.push(s),objs.length);
+  add('');add('');add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  const im=this.imgs.map(o=>add(`<< /Type /XObject /Subtype /Image /Width ${o.w} /Height ${o.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${o.bin.length} >>\nstream\n${o.bin}\nendstream`));
+  const xo=im.length?`/XObject << ${im.map((n,i)=>`/Im${i} ${n} 0 R`).join(' ')} >>`:'';
+  const kids=this.pages.map(pg=>{const s=pg.join('\n');const c=add(`<< /Length ${s.length} >>\nstream\n${s}\nendstream`);return add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${this.W} ${this.H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> ${xo} >> /Contents ${c} 0 R >>`)});
+  objs[0]='<< /Type /Catalog /Pages 2 0 R >>';objs[1]=`<< /Type /Pages /Kids [${kids.map(k=>k+' 0 R').join(' ')}] /Count ${kids.length} >>`;
+  let out='%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';const off=[];objs.forEach((o,i)=>{off.push(out.length);out+=`${i+1} 0 obj\n${o}\nendobj\n`});
+  const xr=out.length;out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+  const u=new Uint8Array(out.length);for(let i=0;i<out.length;i++)u[i]=out.charCodeAt(i)&255;return u}}
+const KCOL={n:'#1e6a4b',lev:'#82600a',mod:'#9c4718',sev:'#a02a48',up:'#5a3fc0',dev:'#9c4718'};
+function pdfFicha(doc,p,first){withP(fix(p),()=>{const d=P.datos,c=P.cons,a=P.ant,nm=P.std==='aaos'?'AAOS':'AO';if(!first)doc.np();
+ doc.band('Ficha de valoración fisioterapéutica',`${d.nombre||'Paciente sin nombre'} · Evaluación: ${d.fecha||'—'} · Evaluador/a: ${d.eval||'—'} · Norma ${nm}`);
+ doc.h2('Datos personales','#ece7ff');doc.kv([['Nombre',d.nombre],['Documento',d.ci],['Historia clínica',d.hc],['Fecha de nacimiento',d.fnac],['Edad',d.edad?d.edad+' años':''],['Sexo',d.sexo],['Estado civil',d.ecivil],['Ocupación',d.ocup],['Teléfono',d.tel],['Dirección',d.dir],['Dominancia',d.dom],['Peso',d.peso?d.peso+' kg':''],['Talla',d.talla?d.talla+' cm':''],['IMC',imcText(P)]]);
+ doc.h2('Consulta médica','#dcedff');doc.kv([['Remitido por',c.remite],['Diagnóstico médico',c.dxm],['Motivo de consulta',c.motivo],['Enfermedad actual',c.actual],['Dolor (EVA)',c.eva!=null&&c.eva!==''?c.eva+'/10':''],['Localización',c.loc],['Tipo de dolor',c.tipo],['Agravantes',c.agr],['Atenuantes',c.ate],['Signos vitales',[c.pa&&'PA '+c.pa,c.fc&&'FC '+c.fc,c.fr&&'FR '+c.fr,c.spo&&'SpO2 '+c.spo+'%',c.temp&&'T '+c.temp+' °C'].filter(Boolean).join(' · ')]]);
+ doc.h2('Antecedentes','#ffe6da');doc.kv([['Patológicos',[...(a.cond||[]),a.pat].filter(Boolean).join(', ')],['Quirúrgicos',a.qx],['Traumáticos',a.trau],['Familiares',a.fam],['Farmacológicos',a.farm],['Alergias',a.alerg],['Actividad física',a.act],['Tabaco',a.tab],['Alcohol',a.alc]]);
+ doc.h2('Inspección y postura','#fff3c8');doc.kv([['Postura',P.ins.post],['Marcha',P.ins.marcha],['Piel',P.ins.piel],['Palpación',P.ins.palp],['Ayudas técnicas',P.ins.ayuda]]);
+ doc.h2('Evaluación goniométrica','#dcf4ea');let cnt={n:0,lim:0,up:0,tot:0},any=false;
+ const ord={sev:5,mod:4,dev:3,lev:2,up:1,n:0};
+ REG.forEach(g=>{const rows=g.rows.filter(r=>evalRow(r).out.length),F=P.fotos?.[g.id]||[];if(!rows.length&&!F.length)return;any=true;doc.h3(g.name);
+  if(rows.length)doc.table(['Movimiento',`Ref. ${nm}`,'Der.','Izq.','End feel','Interpretación'],rows.map(r=>{const {out,asym,g:x}=evalRow(r),u=r.u||'°',[lo,hi]=refOf(r),dv=out.find(o=>o.s==='d'),iv=out.find(o=>o.s==='i');
+   out.forEach(o=>{cnt.tot++;o.k==='n'?cnt.n++:o.k==='up'?cnt.up++:cnt.lim++});const worst=out.reduce((m,o)=>ord[o.k]>ord[m]?o.k:m,'n');
+   return{cells:[r.m+(x.dolor?' (dolor)':''),`${lo}–${hi} ${u}`,dv?dv.v+u:'',iv?iv.v+u:'',x.ef||'',out.map(o=>(r.bi?o.l+' ':'')+C[o.k][0]).join('; ')+(asym?'; asimetría '+asym+u:'')],num:[1,2,3],color:KCOL[asym&&worst==='n'?'mod':worst]}}),[.24,.12,.08,.08,.18,.30]);
+  const n=P.notas[g.id]||regionText(g);if(n)doc.para(n,9);
+  if(F.length){doc.need(30);doc.t(doc.M,doc.y-9,penc('Evidencia fotográfica'),8.8,true,'#6d6a80');doc.y-=16;doc.photos(F)}});
+ if(!any)doc.para('Sin mediciones registradas.',9,'#8a879c');
+ doc.h2('Resultados y diagnóstico','#ffe0ea');doc.para(`${cnt.tot} mediciones: ${cnt.n} normales, ${cnt.lim} con limitación o desviación, ${cnt.up} aumentadas.`,9.5);
+ doc.kv([['Interpretación clínica',P.dx.interp],['Diagnóstico fisioterapéutico',P.dx.dxf],['Objetivos',P.dx.obj],['Plan de tratamiento',P.dx.plan],['Observaciones',P.dx.obs]]);
+ doc.need(70);doc.y-=40;doc.ln(doc.M,doc.y,doc.M+200,doc.y,'#2d2b3d',.8);doc.t(doc.M,doc.y-12,penc('Firma del fisioterapeuta'),9,false,'#5d5a70');doc.y-=20})}
+async function pdfOf(list,name){if(!list.length){toast('No hay fichas para exportar');return}toast('Generando PDF…');await new Promise(r=>setTimeout(r,30));
+ try{const doc=new PdfDoc();list.forEach((p,i)=>pdfFicha(doc,p,i===0));const u=doc.bytes();fill();await dl(name,u,'application/pdf')}catch(err){console.error(err);fill();toast('No se pudo generar el PDF')}}
+const pdfName=p=>withP(p,()=>fname('pdf'));
+document.querySelectorAll('.bPdf').forEach(b=>b.onclick=()=>pdfOf([P],pdfName(P)));
+$('bPdfAll').onclick=()=>{const L=(window.__vlist||srcItems()).map(x=>x.p);pdfOf(L,(SRC==='shared'?'fichas-compartidas-':'fichas-fisioterapia-')+today()+'.pdf')};
+
+/* ---------- modo noche ---------- */
+const MOON='M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z',SUN='M12 4V2M12 22v-2M4 12H2M22 12h-2M5.6 5.6 4.2 4.2M19.8 19.8l-1.4-1.4M5.6 18.4l-1.4 1.4M19.8 4.2l-1.4 1.4M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z';
+function isDark(){const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches}
+function paintTheme(){const d=isDark();$('thTxt').textContent=d?'Modo día':'Modo noche';$('thIco').setAttribute('d',d?SUN:MOON);$('bTheme').setAttribute('aria-pressed',d)}
+try{const t=localStorage.getItem('fichaFT.theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
+$('bTheme').onclick=()=>{const t=isDark()?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('fichaFT.theme',t)}catch(e){}paintTheme()};
+new MutationObserver(paintTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',paintTheme);paintTheme();
+/* ---------- inicio ---------- */
+load();
+P=DB.cur&&DB.list[DB.cur]?DB.list[DB.cur]:null;
+if(!P){P=example();}
+fill();save();route();
+initShared();if(!window.claude)addEventListener('load',initShared,{once:true});
+const getDL=()=>{if(window.claude?.use)window.claude.use('downloads').then(x=>{DL=x}).catch(()=>{})};getDL();if(!window.claude)addEventListener('load',getDL);
+}
+</script>
+</body>
+</html>
